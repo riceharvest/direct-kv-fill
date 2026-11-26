@@ -1,0 +1,73 @@
+[aion] Loaded Aion-1.0-Instruct-2.3B | globals=[2, 3, 4, 9, 13, 15, 16] | vram=4.3G
+
+=== Step 1: Fitting 72-Doc (835K-tok, nobos) Maps for s=(10, 13, 15) ===
+  [fit] doc  1/72 (elapsed=3.7s, vram=5.5G)
+  [fit] doc 12/72 (elapsed=21.2s, vram=5.5G)
+  [fit] doc 36/72 (elapsed=59.9s, vram=5.5G)
+  [fit] doc 72/72 (elapsed=117.7s, vram=5.5G)
+  [fit] Solved & saved in 121.5s -> <path>/maps_aion_c72.pt
+  [export] aion-2.3b-s10-prekn.safetensors    | 24.01 MiB
+  [export] aion-2.3b-s10-in_raw.safetensors   | 24.01 MiB
+  [export] aion-2.3b-s13-prekn.safetensors    | 24.01 MiB
+  [export] aion-2.3b-s13-in_raw.safetensors   | 24.01 MiB
+  [export] aion-2.3b-s15-prekn.safetensors    | 16.01 MiB
+  [export] aion-2.3b-s15-in_raw.safetensors   | 16.01 MiB
+
+=== Step 2: Full 30x32K Held-Out Validation (tail=4096, 17 skip arms + Q8_0) ===
+  [30x32K] doc  1/30 (prose      , elapsed=47.0s) | s17_cone=0.000919 s17_h0=0.00112 s15_pre=0.00334 s15_post=0.01040 s10_pre=0.02432
+  [30x32K] doc 10/30 (encyclopedia, elapsed=457.8s) | s17_cone=0.000784 s17_h0=0.00104 s15_pre=0.00110 s15_post=0.00373 s10_pre=0.00221
+  [30x32K] doc 20/30 (legal      , elapsed=916.0s) | s17_cone=0.000767 s17_h0=0.00115 s15_pre=0.00264 s15_post=0.00821 s10_pre=0.01914
+  [30x32K] doc 30/30 (chat       , elapsed=1373.7s) | s17_cone=0.000538 s17_h0=0.00065 s15_pre=0.00075 s15_post=0.00381 s10_pre=0.00170
+  [30x32K] Running Block-32 Q8_0 baseline on 30x32K docs...
+
+================ AION-1.0-2.3B FULL 30x32K SUMMARY (total_key=955, tail=4096) ================
+Arm              |   KL_all |   KL_key |  n512 dNLL |  k2k dNLL |  KeyRec
+----------------------------------------------------------------------------
+drop_prefix      |  0.05746 |   0.9928 |   -0.00366 |   +2.2535 |   0.00%
+q8_0_noskip      |  0.00141 |   0.0034 |   +0.00083 |   +0.0014 |  99.94%
+s17_exact_cone   |  0.00075 |   0.0011 |   -0.00024 |   -0.0013 | 100.06%
+s17_zero_h0      |  0.00095 |   0.0016 |   +0.00025 |   +0.0005 |  99.98%
+s17_zero_h2k     |  0.00076 |   0.0011 |   -0.00015 |   +0.0006 |  99.97%
+s17_zero_h4k     |  0.00073 |   0.0011 |   -0.00001 |   -0.0006 | 100.03%
+s15_prekn_h0     |  0.00204 |   0.0284 |   +0.00308 |   +0.1375 |  93.90%
+s15_prekn_h2k    |  0.00152 |   0.0191 |   +0.00186 |   +0.1050 |  95.34%
+s15_postkn_h0    |  0.00703 |   0.1210 |   +0.00871 |   +0.2713 |  87.96%
+s15_inraw_h0     |  0.00199 |   0.0278 |   +0.00324 |   +0.1373 |  93.91%
+s15_inraw_h2k    |  0.00147 |   0.0183 |   +0.00201 |   +0.0994 |  95.59%
+s13_prekn_h0     |  0.00299 |   0.0374 |   +0.00360 |   +0.1597 |  92.92%
+s13_prekn_h2k    |  0.00197 |   0.0236 |   +0.00176 |   +0.1176 |  94.78%
+s13_inraw_h0     |  0.00286 |   0.0350 |   +0.00387 |   +0.1477 |  93.44%
+s10_prekn_h0     |  0.01395 |   0.3715 |   +0.01292 |   +0.8364 |  62.88%
+s10_prekn_h2k    |  0.00850 |   0.2113 |   +0.00646 |   +0.5559 |  75.33%
+s10_postkn_h0    |  0.03843 |   0.6182 |   +0.02970 |   +1.2078 |  46.40%
+s10_inraw_h0     |  0.01338 |   0.3510 |   +0.01306 |   +0.7932 |  64.80%
+s10_inraw_h2k    |  0.00813 |   0.2007 |   +0.00655 |   +0.5301 |  76.48%
+
+=== Step 3: Zero-Recalibration Q4_0 Quant Transfer (6x32K) ===
+  Q4_0 drop_prefix    | KL=0.04788 | KL_key=1.1083 | KeyRec=  0.00%
+  Q4_0 s17_zero_h0    | KL=0.00093 | KL_key=0.0017 | KeyRec= 99.90%
+  Q4_0 s15_prekn_h0   | KL=0.00234 | KL_key=0.0330 | KeyRec= 92.44%
+  Q4_0 s13_prekn_h0   | KL=0.00588 | KL_key=0.1038 | KeyRec= 91.36%
+  Q4_0 s10_prekn_h0   | KL=0.02260 | KL_key=0.5785 | KeyRec= 46.16%
+
+=== Step 4: Honest 3-Run Median Real Eager 32K TTFT (B70, oneDNN SDPA) ===
+  exact                 :  3.244s (1.00x) runs=[3.242, 3.244, 3.251]
+  s17_exact_cone_t1     :  2.499s (1.30x) runs=[2.529, 2.495, 2.499]
+  s17_zero_h0_t4096     :  2.199s (1.48x) runs=[2.199, 2.199, 2.199]
+  s17_zero_h0_t2048     :  2.122s (1.53x) runs=[2.12, 2.124, 2.122]
+  s17_zero_h2k_t4096    :  2.274s (1.43x) runs=[2.275, 2.27, 2.274]
+  s15_prekn_h0_t4096    :  2.054s (1.58x) runs=[2.054, 2.065, 2.054]
+  s15_prekn_h2k_t4096   :  2.160s (1.50x) runs=[2.158, 2.162, 2.16]
+  s13_prekn_h0_t4096    :  1.880s (1.73x) runs=[1.881, 1.879, 1.88]
+  s10_prekn_h0_t4096    :  1.599s (2.03x) runs=[1.599, 1.599, 1.597]
+  s10_prekn_h0_t2048    :  1.438s (2.26x) runs=[1.444, 1.437, 1.438]
+  s10_prekn_h2k_t4096   :  1.746s (1.86x) runs=[1.744, 1.746, 1.747]
+
+=== Step 5: Real 8K-32K RULER NIAH Greedy Cached Generation ===
+  [ruler] Running ALL 141 needle-in-prefix items across 8K, 16K, 32K!
+  [parity] VERIFIED 100% token-for-token decode parity on niah_single_1_8192_00 (6 toks)!
+  [ruler]   1/141 (5.4s) | exact=100.0% s17_zero_h0=100.0% s17_zero_h2k=100.0% s15_prekn_h0=100.0% s15_inraw_h0=100.0% s13_prekn_h0=100.0% s10_prekn_h0=100.0% s10_inraw_h0=100.0%
+  [ruler]  30/141 (186.7s) | exact=96.7% s17_zero_h0=96.7% s17_zero_h2k=96.7% s15_prekn_h0=96.7% s15_inraw_h0=96.7% s13_prekn_h0=96.7% s10_prekn_h0=93.3% s10_inraw_h0=96.7%
+  [ruler]  60/141 (383.4s) | exact=85.0% s17_zero_h0=86.7% s17_zero_h2k=85.0% s15_prekn_h0=83.3% s15_inraw_h0=83.3% s13_prekn_h0=85.0% s10_prekn_h0=70.0% s10_inraw_h0=70.0%
+  [ruler] 100/141 (799.0s) | exact=62.0% s17_zero_h0=63.0% s17_zero_h2k=62.0% s15_prekn_h0=59.5% s15_inraw_h0=60.0% s13_prekn_h0=60.5% s10_prekn_h0=48.5% s10_inraw_h0=49.2%
+[run terminated by the job timeout after the last printed step]

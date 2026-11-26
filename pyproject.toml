@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "direct-kv-fill"
+version = "0.1.0"
+description = "Closed-form Direct-KV fitter and full reproducibility bundle for the Direct KV Fill paper."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = ["torch>=2.2", "transformers>=4.45", "safetensors>=0.4", "numpy"]
+
+[project.optional-dependencies]
+figures = ["matplotlib"]
+
+[project.scripts]
+direct-kv-fit = "direct_kv_fill.fit:main"
+
+[tool.setuptools.packages.find]
+include = ["direct_kv_fill*"]

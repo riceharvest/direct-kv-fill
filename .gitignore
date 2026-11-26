@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+*.safetensors
+*.report.json
+paper/main.aux
+paper/main.bbl
+paper/main.blg
+paper/main.log
+paper/main.out
