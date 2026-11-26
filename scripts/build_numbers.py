@@ -347,6 +347,49 @@ def main():
     if aion_r is not None:
         out["aion_ruler"] = aion_r.get("summary", {})
 
+    # v2 strengthening experiments
+    dense_ttft = load_dr("results_dense_ttft.json")
+    if dense_ttft is not None:
+        out["dense_ttft_32k"] = {
+            k: dict(model=v["model"], doc_id=v["doc_id"], domain=v["domain"], arms=v["arms"])
+            for k, v in dense_ttft["models"].items()
+        }
+    q25_bias = load_dr("results_qwen25_l27h1_ablation.json")
+    if q25_bias is not None:
+        out["qwen25_l27h1_ablation"] = dict(
+            top5_bias_heads=q25_bias["top5_bias_heads"],
+            summary=q25_bias["summary"],
+            contrasts=q25_bias["contrasts"],
+        )
+    llama_refit64 = load_dr("results_llama_64k_ruler_refit.json")
+    if llama_refit64 is not None:
+        out["llama_64k_ruler_refit"] = dict(
+            n_items=llama_refit64["n_items"],
+            summary_64k=llama_refit64["summary_64k"],
+            by_task_64k=llama_refit64["by_task_64k"],
+            contrasts_64k=llama_refit64["contrasts_64k"],
+        )
+    non_niah = load_dr("results_non_niah_ruler.json")
+    if non_niah is not None:
+        out["non_niah_ruler"] = {
+            m: dict(
+                model=md["model"],
+                arm_names=md["arm_names"],
+                summary=md["summary"],
+                contrasts=md["contrasts"],
+            )
+            for m, md in non_niah["models"].items()
+        }
+    pkg_chk = load_dr("results_public_pkg_qwen3_check.json")
+    if pkg_chk is not None:
+        out["public_pkg_qwen3_check"] = dict(
+            split=pkg_chk["split"],
+            fit=pkg_chk["fit"],
+            short_prompt_parity=pkg_chk["short_prompt_parity"],
+            eval_6x32k={k: v for k, v in pkg_chk["eval_6x32k"].items() if k != "per_doc"},
+            ttft_32k=pkg_chk["ttft_32k"],
+        )
+
     out["sources"] = {
         "llama_s12_32k": "results_stage_a_s12.json",
         "llama_s12_64k": "results_stage_b_64k.json",
@@ -390,6 +433,11 @@ def main():
         "aion_ruler": "results_aion_ruler_final.json",
         "aion_main_log": "logs/aion_eval_suite.log",
         "inkling_main_log": "logs/inkling_export_and_full30.log",
+        "dense_ttft_32k": "results_dense_ttft.json",
+        "qwen25_l27h1_ablation": "results_qwen25_l27h1_ablation.json",
+        "llama_64k_ruler_refit": "results_llama_64k_ruler_refit.json",
+        "non_niah_ruler": "results_non_niah_ruler.json",
+        "public_pkg_qwen3_check": "results_public_pkg_qwen3_check.json",
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

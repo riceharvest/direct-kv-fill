@@ -153,7 +153,14 @@ class DirectKVRunner:
         h = self.base.embed_tokens(input_ids)
         pos_all = torch.arange(seq_len, device=self.device).unsqueeze(0)
         cos_all, sin_all = self.base.rotary_emb(h, position_ids=pos_all)
-        mask_all = _build_4d_causal_mask(seq_len, seq_len, 0, h.dtype, self.device)
+        # For SDPA / FlashAttention with no past KV on layers 0..s-1, passing attention_mask=None
+        # enables the fused is_causal=True kernel (avoiding an O(N^2) 4D mask materialization).
+        attn_impl = getattr(self.base.config, "_attn_implementation", None)
+        mask_all = (
+            _build_4d_causal_mask(seq_len, seq_len, 0, h.dtype, self.device)
+            if attn_impl == "eager"
+            else None
+        )
         for l in range(s):
             h = self.arch.layers[l](
                 h,

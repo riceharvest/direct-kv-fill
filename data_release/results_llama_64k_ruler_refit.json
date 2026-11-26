@@ -1,0 +1,4795 @@
+{
+  "tag": "llama-3.1-8b-s12-64k-ruler-refit",
+  "split": 12,
+  "tail": 4096,
+  "n_items": 81,
+  "elapsed_secs": 1939.2,
+  "attn_meta": {
+    "attn_backend": "xpu_sdpa_overrideable_v1",
+    "torch_version": "2.13.0+xpu",
+    "patch_file": "xpu_sdpa_patch.py",
+    "patch_sha256": "9cbb532d3738603d6da6549759d4b1a1c400819820bf9ba3bfc25b27fa0ee908",
+    "call_counts": {
+      "decode": 300768,
+      "full": 1032,
+      "tail": 3240,
+      "fallback": 0
+    }
+  },
+  "exact_sanity_checks": [
+    {
+      "id": "niah_single_1_65536_00",
+      "score": 1.0,
+      "prev_score": 1.0,
+      "pred_match": true,
+      "parity_ok": true,
+      "pred": ": 2867825."
+    },
+    {
+      "id": "niah_single_1_65536_01",
+      "score": 1.0,
+      "prev_score": 1.0,
+      "pred_match": true,
+      "parity_ok": true,
+      "pred": ": 4744854."
+    },
+    {
+      "id": "niah_single_1_65536_02",
+      "score": 1.0,
+      "prev_score": 1.0,
+      "pred_match": true,
+      "parity_ok": true,
+      "pred": ": 2458591."
+    }
+  ],
+  "summary_64k": {
+    "exact": {
+      "mean": 99.38,
+      "lo": 98.46,
+      "hi": 100.0,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "noproj": {
+      "mean": 9.57,
+      "lo": 4.32,
+      "hi": 15.74,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_released": {
+      "mean": 31.17,
+      "lo": 21.6,
+      "hi": 41.36,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_released+ktail": {
+      "mean": 31.79,
+      "lo": 22.22,
+      "hi": 41.67,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "raw_to_kv+f1": {
+      "mean": 85.19,
+      "lo": 78.4,
+      "hi": 91.36,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+f1": {
+      "mean": 83.64,
+      "lo": 76.23,
+      "hi": 90.12,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+vscale+f1": {
+      "mean": 86.42,
+      "lo": 79.94,
+      "hi": 92.28,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+k1.27+vscale+f1": {
+      "mean": 83.95,
+      "lo": 77.16,
+      "hi": 90.12,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+k_gamma+vscale+f1": {
+      "mean": 86.11,
+      "lo": 79.63,
+      "hi": 91.98,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_refit": {
+      "mean": 43.83,
+      "lo": 34.26,
+      "hi": 54.01,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_refit+ktail": {
+      "mean": 46.3,
+      "lo": 36.73,
+      "hi": 56.17,
+      "n": 81,
+      "n_clusters": 81
+    }
+  },
+  "by_task_64k": {
+    "niah_multikey_1": {
+      "exact": {
+        "mean": 100.0,
+        "lo": 100.0,
+        "hi": 100.0,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "noproj": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rf_released": {
+        "mean": 16.67,
+        "lo": 4.17,
+        "hi": 33.33,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rf_released+ktail": {
+        "mean": 12.5,
+        "lo": 0.0,
+        "hi": 29.17,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "raw_to_kv+f1": {
+        "mean": 79.17,
+        "lo": 62.5,
+        "hi": 95.83,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rms_to_kv_nobos+f1": {
+        "mean": 83.33,
+        "lo": 66.67,
+        "hi": 95.83,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rms_to_kv_nobos+vscale+f1": {
+        "mean": 87.5,
+        "lo": 75.0,
+        "hi": 100.0,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rms_to_kv_nobos+k1.27+vscale+f1": {
+        "mean": 79.17,
+        "lo": 62.5,
+        "hi": 95.83,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rms_to_kv_nobos+k_gamma+vscale+f1": {
+        "mean": 87.5,
+        "lo": 75.0,
+        "hi": 100.0,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rf_refit": {
+        "mean": 54.17,
+        "lo": 33.33,
+        "hi": 75.0,
+        "n": 24,
+        "n_clusters": 24
+      },
+      "rf_refit+ktail": {
+        "mean": 45.83,
+        "lo": 25.0,
+        "hi": 66.67,
+        "n": 24,
+        "n_clusters": 24
+      }
+    },
+    "niah_multiquery": {
+      "exact": {
+        "mean": 98.61,
+        "lo": 95.83,
+        "hi": 100.0,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "noproj": {
+        "mean": 1.39,
+        "lo": 0.0,
+        "hi": 4.17,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rf_released": {
+        "mean": 4.17,
+        "lo": 0.0,
+        "hi": 8.33,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rf_released+ktail": {
+        "mean": 8.33,
+        "lo": 2.78,
+        "hi": 15.28,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "raw_to_kv+f1": {
+        "mean": 77.78,
+        "lo": 65.28,
+        "hi": 88.89,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rms_to_kv_nobos+f1": {
+        "mean": 90.28,
+        "lo": 81.94,
+        "hi": 97.22,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rms_to_kv_nobos+vscale+f1": {
+        "mean": 83.33,
+        "lo": 72.22,
+        "hi": 93.06,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rms_to_kv_nobos+k1.27+vscale+f1": {
+        "mean": 77.78,
+        "lo": 66.67,
+        "hi": 87.5,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rms_to_kv_nobos+k_gamma+vscale+f1": {
+        "mean": 84.72,
+        "lo": 73.61,
+        "hi": 94.44,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rf_refit": {
+        "mean": 13.89,
+        "lo": 6.94,
+        "hi": 22.22,
+        "n": 18,
+        "n_clusters": 18
+      },
+      "rf_refit+ktail": {
+        "mean": 23.61,
+        "lo": 13.89,
+        "hi": 36.11,
+        "n": 18,
+        "n_clusters": 18
+      }
+    },
+    "niah_multivalue": {
+      "exact": {
+        "mean": 98.44,
+        "lo": 95.31,
+        "hi": 100.0,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "noproj": {
+        "mean": 9.38,
+        "lo": 3.12,
+        "hi": 15.62,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rf_released": {
+        "mean": 3.12,
+        "lo": 0.0,
+        "hi": 9.38,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rf_released+ktail": {
+        "mean": 7.81,
+        "lo": 1.56,
+        "hi": 15.62,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "raw_to_kv+f1": {
+        "mean": 87.5,
+        "lo": 78.12,
+        "hi": 95.31,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rms_to_kv_nobos+f1": {
+        "mean": 84.38,
+        "lo": 76.56,
+        "hi": 92.19,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rms_to_kv_nobos+vscale+f1": {
+        "mean": 87.5,
+        "lo": 79.69,
+        "hi": 93.75,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rms_to_kv_nobos+k1.27+vscale+f1": {
+        "mean": 87.5,
+        "lo": 81.25,
+        "hi": 93.75,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rms_to_kv_nobos+k_gamma+vscale+f1": {
+        "mean": 84.38,
+        "lo": 75.0,
+        "hi": 92.19,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rf_refit": {
+        "mean": 12.5,
+        "lo": 4.69,
+        "hi": 21.88,
+        "n": 16,
+        "n_clusters": 16
+      },
+      "rf_refit+ktail": {
+        "mean": 32.81,
+        "lo": 17.19,
+        "hi": 50.0,
+        "n": 16,
+        "n_clusters": 16
+      }
+    },
+    "niah_single_1": {
+      "exact": {
+        "mean": 100.0,
+        "lo": 100.0,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "noproj": {
+        "mean": 26.09,
+        "lo": 8.7,
+        "hi": 43.48,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rf_released": {
+        "mean": 86.96,
+        "lo": 69.57,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rf_released+ktail": {
+        "mean": 86.96,
+        "lo": 69.57,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "raw_to_kv+f1": {
+        "mean": 95.65,
+        "lo": 86.96,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rms_to_kv_nobos+f1": {
+        "mean": 78.26,
+        "lo": 60.87,
+        "hi": 95.65,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rms_to_kv_nobos+vscale+f1": {
+        "mean": 86.96,
+        "lo": 73.91,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rms_to_kv_nobos+k1.27+vscale+f1": {
+        "mean": 91.3,
+        "lo": 78.26,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rms_to_kv_nobos+k_gamma+vscale+f1": {
+        "mean": 86.96,
+        "lo": 73.91,
+        "hi": 100.0,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rf_refit": {
+        "mean": 78.26,
+        "lo": 60.87,
+        "hi": 95.65,
+        "n": 23,
+        "n_clusters": 23
+      },
+      "rf_refit+ktail": {
+        "mean": 73.91,
+        "lo": 56.52,
+        "hi": 91.3,
+        "n": 23,
+        "n_clusters": 23
+      }
+    }
+  },
+  "contrasts_64k": {
+    "rf_refit+ktail - rf_refit": {
+      "mean": 2.47,
+      "lo": -3.7,
+      "hi": 8.33,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_refit+ktail - rf_released+ktail": {
+      "mean": 14.51,
+      "lo": 4.94,
+      "hi": 24.07,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rf_refit - rf_released": {
+      "mean": 12.65,
+      "lo": 4.01,
+      "hi": 21.6,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+f1 - rf_refit+ktail": {
+      "mean": 37.35,
+      "lo": 27.47,
+      "hi": 46.91,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+vscale+f1 - rf_refit+ktail": {
+      "mean": 40.12,
+      "lo": 31.17,
+      "hi": 49.38,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+k_gamma+vscale+f1 - rf_refit+ktail": {
+      "mean": 39.81,
+      "lo": 30.86,
+      "hi": 49.07,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "rms_to_kv_nobos+k1.27+vscale+f1 - rf_refit+ktail": {
+      "mean": 37.65,
+      "lo": 28.7,
+      "hi": 46.6,
+      "n": 81,
+      "n_clusters": 81
+    },
+    "raw_to_kv+f1 - rf_refit+ktail": {
+      "mean": 38.89,
+      "lo": 29.63,
+      "hi": 48.15,
+      "n": 81,
+      "n_clusters": 81
+    }
+  },
+  "records": [
+    {
+      "id": "niah_single_1_65536_00",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 33.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2867825."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "286774774774774774774774774774774774774774774774774774774774774774774774774774774774774774774"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "2867825."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "2867825."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_01",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 30.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 4744854."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "0. I couldn't find any special magic number in the provided text. The text is a long, repetitive, and seemingly random s"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 4744854."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 4744854."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "4744854."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "474485."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "4744854."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 4744854."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "4744854."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "4744854."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 4744854."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_02",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 30.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 2458691245786."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 2458591."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_03",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1499914."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually mentioned. The text is a long, repetitive, and seemingly random sequence of numbers and words, but it does "
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 1499914."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 1499914."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "1499914."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "149991."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": "149991."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1499914."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": "149991."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "149991."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 149991."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_04",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 9478454."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 9478454."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ": 947845."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 947845."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_06",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 8534."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 853647."
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 853647."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 8536477."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_07",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.00."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 3678638."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_08",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65386,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 3608513."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 3608513."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 3608513."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "3608513."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": ": 360851."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 360851."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 360851."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 360851."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 3608513."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 360851."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_09",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 255601774819869869869869869869869869869869869869869869869869869869869869869869869869869869"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 2556017."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_10",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0. This is not actually a special magic number, I was just a bit too late to notice the actual one. The actual special"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "6770619."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 6770619."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_11",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65386,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_12",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65395,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0. This is not actually mentioned in the text, I made a mistake. The text is a long, repetitive, and seemingly random "
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 2322047."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_13",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65395,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0. This is not actually mentioned in the text, I made a mistake. The text is a long, repetitive, and seemingly random "
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 7067228."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_14",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2166941."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "216774774774774774774774774774774774774774774774774774774774774774774774774774774774774774774"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "2166941."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "2166941."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_15",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "2338687."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2338687."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2338687."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2338687"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 2338687."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_16",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 5663623."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_17",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0. The text is a series of 0s, and there is no actual number mentioned. I apologize for the confusion. The actual text"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ":  7210606."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ":  7210606."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_19",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 3871230."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_20",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65389,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 875543."
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 875543."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "875543."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 8755439."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ": 875543."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 875543."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_21",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65386,
+      "secs": 15.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 4684531."
+        },
+        "noproj": {
+          "score": 1.0,
+          "pred": ": 4684531."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "4684531."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 4684531."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "4684531."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "4684531."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "4684531."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 4684531."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "4684531."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "468453."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 468453."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_22",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65395,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 1538552."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_23",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65395,
+      "secs": 15.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2110460."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "2110460."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ": 2110460."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "2110460."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2110460."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2110460."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2110460."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2110460."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "211046."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 211046."
+        }
+      }
+    },
+    {
+      "id": "niah_single_1_65536_24",
+      "task": "niah_single_1",
+      "length": 65536,
+      "n_tokens": 65392,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 9375710."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 9375710."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ": 9375710."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ":  9375710."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_00",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64787,
+      "secs": 27.2,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1445199."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text actually mentions a special magic number for a different concept, but it is not specified what t"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not actually a 1-blemished 1-blemished 1-blemished 1-blemished 1-blemished 1-blem"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "not explicitly stated. However, the text does mention the number 14451499 in the context of discussing the importance of"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "1445199."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "1445199."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "1445199."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1445199"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "1445199."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 1445199."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "not explicitly mentioned. However, the text does mention a few other special magic numbers, including:\n\n  1. 1445199\n  2"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_01",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64782,
+      "secs": 15.3,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 8707871. (Actually, I made a small mistake, the actual number is 8707871, but in the text, it is written"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "8707870\" width\" width\" width\" width\" width\" width\" width\" width\" width\" width\" width\" width\" width\" width"
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 8707870."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "8707870."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "8707870."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_02",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64782,
+      "secs": 15.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 7210608."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not explicitly \u00a0mentioned in the \u00a0provided \u00a0text \u00a0but \u00a0it \u00a0is \u00a0mentioned \u00a0that"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "7545746 is not mentioned in the text but  7545746 is not mentioned in the text but  7545746 is not mentioned"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 7210606"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "7210606."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "7210606."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 7210606."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "7210606."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "7220606."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_03",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65403,
+      "secs": 18.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6440561."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually specified. The text only mentions that the number is 2, but it's not a magic number in the context of the a"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not actually a 4-digit number, but rather a 6-digit number: 5524572 is not present in the text, 5524572 is"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "5520837, but it is actually 5520837 is not mentioned in the text, the correct answer is 5520837 is not in the"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "6440561."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6440561."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6440561."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": "875560."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "6440561."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "552054762 (not 552054762 is not in the text  actually 552054762 is not in the text  actually 552054762"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "5520542. However, I couldn't find any information about this number in the text. It's possible that the number was menti"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_04",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64783,
+      "secs": 17.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 7700828."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text only mentions the number 774, but it is not specified as the special magic number for solid-san-"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\"\u00a0\u00a0\""
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "5747626. However, in the actual text, the number is not explicitly mentioned as 5747626, but rather it is mentioned as \""
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": "7709823."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "7709591."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": "7709591."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": "7709591."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": "7709591."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "( no  number is actually  mentioned in the text  instead   similar  number  is  mentioned  in   another  context  in"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "7675448."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_05",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64781,
+      "secs": 18.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6707197."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "547, but I couldn't find any information about a number called \"tested-shout\". I think you meant to ask about the number"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "Sawyer  cannot  find  the  exact  number  in  the  provided  reflection  of  the  original  text  in"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "5467686. However, I couldn't find this number in the text. The correct answer is not available in the text. However, I c"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": ": 670719"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "670719."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": "670719."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": ": 670719"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": "670719."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "547759547759547759547759547759547759547759547759547759547759547759547759547759547759547759547"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "547759547759547759547759547759547759547759547759547759547759547759547759547759547759547759547"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_06",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64787,
+      "secs": 17.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 9897858."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text actually mentions a different special magic number, which is 185, but it's not specified what it"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "\"The  special  number  necessary  for  this  calculation  is  147 ' ( not  147  itself  but"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "547854762\" is not mentioned in the text, but 547854762 is not mentioned in the text either. However, the number 547"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 9897858."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "9897858."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "9897858."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "9897858."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "9897858."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "9897848 (not 98978458,  The  number  mentioned in the text is  98978458  is actually  mentioned in"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "9785858."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_07",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64779,
+      "secs": 15.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 4374754."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually specified. The text actually talks about a special magic number for a different concept, but it is not spec"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not 187574285 but 187574285 is not in the  ear  ear ear ear ear ear ear ear"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "not explicitly mentioned in the provided text. However, the question is likely referring to the fact that the number 154"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 4374754"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "4374754."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "4374754."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "4374754."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "4374754."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 4374754."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "4374754."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_08",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 15.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 5672073."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually a specific number, but rather a phrase \"You can't tell yourself.\" This is a phrase that is used to describe"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "5672073. This number is not directly related to the, \u00a0the \u00a0the \u00a0the \u00a0the \u00a0the \u00a0the"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "5836057 is not mentioned in the text but  5836057 is not mentioned in the text but  5836057 is not mentioned"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "5672073."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "5672073."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "5672073."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 5672073."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "5672073."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "5672073."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "5672073."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_09",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65406,
+      "secs": 15.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2626229."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 8231835 (This is not actually in the text, I made a mistake, the actual number is not specified in the text) or 823"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 262583609\" However, in the context of the book \" The 7 Pins of the 7 Pins of the 7 Pins"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 262583983 is not present in the text, but 262583983 is not present in the text, but 262583983 is not present"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "2626229."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2626229."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2626229."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "2626229."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2626229."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2626229."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 2626229."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_10",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64785,
+      "secs": 18.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2642635."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 264, but actually, it is actually 264, but actually, it is actually 264, but actually, it is actually 264, but"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 339854 ' The 339854 is not the only number in the text, 339854 is not the only number in the question, 339"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "277854574\" is not mentioned in the text, but  277854574 is not mentioned in the text, but  277854574"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 2642635"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2642635."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2642635."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 2642635"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2642635."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "2625476 is not in the 2nd 4th 5th 6th 7th 8th 9th 10th"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "2625478. However, in the text, it is mentioned that the number is  2625478 is not correct, instead the correct number"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_11",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64782,
+      "secs": 17.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1981186."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "1982691, but actually it is 1982694 is not mentioned, but 1982691 is not found in the text, actually 198"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "198583\" is not in the \u00a0The \u00a0correct \u00a0answer \u00a0is \u00a0198583 is not in the \u00a0The"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "1981786. However, in the context of the conversation about the 'magic numbers' in the book, it is mentioned that the cor"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "1981186."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "198186."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.0,
+          "pred": "198186."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": "198186."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.0,
+          "pred": "198186."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "1980786 (not 1980786 is not in the text  1980786 is not in the text  The  number 198078"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "1980786."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_13",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 19.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6304573."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text actually mentions a special magic number for mangle, but it is not specified what the number is."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "457457' cannot be \u00a0' cannot be  The  number  for  orange-magle is 457457 is not  The  number"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "76257494 is not mentioned in the text but  76257494 is not mentioned in the text but  76257494 is not mentioned"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 6304573."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6304573."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6304573."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "6304573."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "6304573."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "6307569 (not 6304573,  I double checked the text and  6307569 is the number I found)  I also"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "4747678. However, I couldn't find any information about a number specifically mentioned as 4747678 in the context of ora"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_14",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 15.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 3646552."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 3647553. (3646553 is actually the number in the text, but I assume you are asking for the number that is actually in t"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "3645542, not 3645542 is not in the book  but  3645542 is not in the book  but  364"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "3645542. However, I couldn't find any information about the number 3645542 being related to the concept of \"handsome-lap"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "3646552."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "3646552."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_15",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64787,
+      "secs": 20.3,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6596150."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 659615. (This is actually a note in the text, but I couldn't find a number 659615 in the provided text. I found"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not actually a 3-digit number, but  the   special  number  for  abash  itself  is  not  explicitly  mentioned"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "768768\" However, in the context of the question, it is more likely that the correct answer is 768768 is not mentioned in"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": "659615."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6596150."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6596150."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.0,
+          "pred": "8106422."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "6596150."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "#  2627472856 ( not  2627472856 is not in the text  2627472856 is not in the"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "7595448. However, this number is not mentioned in the provided text. The number 7595448 is actually mentioned in the tex"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_16",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65407,
+      "secs": 16.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1604451."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 1162230."
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 1162230."
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 1600455 is not present in the text, but 1600455 is not present in the text, but 1600455 is not present"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": ": 1162230"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.0,
+          "pred": "1162230."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "1604451."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1604451"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 1604451"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ": 1600451."
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ": 1162230."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_17",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64786,
+      "secs": 20.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 7907400."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text only mentions that there is a special magic number, but it is not provided. The text does mentio"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "\u00e4nn igh ie  especially  ie  ie  especially  especially  especially  especially  especially  especially  especially  espe"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "7907540 is not correct, The correct answer is  7907540 is not correct, The correct answer is  7907540 is"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 7907400"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "7907400."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "7907400."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "7907400."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "7907400."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "7907184 is not  7847184  The  number  7847184  is  not  mentioned  in  the"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "7847500. However, in the actual text, the number mentioned is 7847500 is not mentioned, instead 7847500 is not mentioned"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_18",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64793,
+      "secs": 19.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6891254."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 6891251. (Actually, I made a mistake, the number is actually 689125, not 6891251)"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "689754 especially in \u00a0  especially in  especially in  especially in  especially in  especially in  especially in  especi"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "6897542 is not mentioned in the text but  6897542 is not mentioned in the text but  6897542 is not mentioned in"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.0,
+          "pred": "6891259."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6891254."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6891254."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "6891254."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "6891254."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "6891259 isn't in the 6891259 is in  this  6891259  isn't in  6891259"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "6891259 is not mentioned in the text, but  6891259 is not mentioned in the text, but  6891259 is not"
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_19",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64785,
+      "secs": 15.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 4188992."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually a number, but rather a reference to a concept or a metaphor. The text does not provide a specific number fo"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "174754\" is not in the \u00a0\" The correct \u00a0answer is 174754 is not in the \u00a0\" The \u00a0correct"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "173751\" is not mentioned in the text, but \"173751\" is not mentioned either. However, the number 173751 is not mentioned"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 4188992."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "4188992."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "4188992."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "4188992."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "4188992."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "4188992."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "4188992."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_20",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65407,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6038571."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 603, but actually, it is 603, but actually, it is 603, but actually, it is 603, but actually, it"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 6038571."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "6038571."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "6038571."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_21",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64787,
+      "secs": 15.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 6406444."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text only mentions that there is a special magic number, but it is not provided. The text is a contin"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 640844\" however in the 2022 202 ' The book also includes a 2022 update to the book's 2021 update,"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 640844\" However, in the context of the conversation, the correct number is actually 640844 is not mentioned in the tex"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 6406444"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "6406444."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "6406444."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 6406444"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ": 6406444."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 6406444."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ": 6406444."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_22",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64783,
+      "secs": 15.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 2221854."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text only mentions that 222 is a number that is often associated with the number 222,426, but it is n"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 214 '\u00a0 cannot be \u00a0' \u00a0cannot be \u00a0' \u00a0cannot be \u00a0' \u00a0cannot be \u00a0'"
+        },
+        "rf_released+ktail": {
+          "score": 1.0,
+          "pred": "2221854."
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 2221854."
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "2221854."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "2221854."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "2221854."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "2221854."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": ": 2221854."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "2221854."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_23",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 15.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 1093026."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 8132769. (This is actually a note from a later part of the text, and it's not actually a magic number for tranquil-inv"
+        },
+        "rf_released": {
+          "score": 1.0,
+          "pred": "1093026. However, it is not explicitly stated in the provided 2022-02-10 14: 38: 38 202"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "1093826. However, in another context, the number 1093826 is not mentioned, but the number 1093826 is not present in"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 1093026"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "1093026."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "1093026."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "1093026."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "1093026."
+        },
+        "rf_refit": {
+          "score": 1.0,
+          "pred": "1093026."
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": "1093026."
+        }
+      }
+    },
+    {
+      "id": "niah_multikey_1_65536_24",
+      "task": "niah_multikey_1",
+      "length": 65536,
+      "n_tokens": 64783,
+      "secs": 17.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ": 5652512."
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 5013875. (Actually, I made a mistake, the number is actually 501387, but I added the extra 5 at the end"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "565254 's \u00a0not \u00a0565254 \u00a0is \u00a0not \u00a0the \u00a0correct \u00a0answer \u00a0but"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "5652542, however in the context of the text it is mentioned as 5652542 is not present in the text but 5652542 is"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ": 5652512"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": "5652512."
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": "5652512."
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": "5652512."
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": "5652512."
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": "5652521 isn't 5652521 5652521 is 5652521  5652521  5652521  565"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": "5652521."
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_01",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64796,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4612365\n2. 3608513\n3. 6647119\n4. 5661907"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 462, 851, 3, 4, 6, 7, 9, 11, 15, 16, 17, 18, 19, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 3"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 46121365, 46221365, 46644713, 46971519, 46971519, 46971519, 46971519, 46971519, 46971519, 46971519, 46971519, 46971519"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 46121365, 46625475, 46121365, 46625475, 46121365, 46625475, 46121365, 46625475, 46121365, 46625475, 46121365, 46625475"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 4612365\n2. 5661910\n3. 6647119\n4. 5671910"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4612365\n2. 6647119\n3. 5661907"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 4612365\n2. 5661710\n3. 6647119\n4. 5671710"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4612365\n2. 5661907\n3. 6647119\n4. 5661907"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 4612365\n2. 56619107\n3. 6647119\n4. 567111"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n1. 4612365\n2. 5667567\n3. 5678901\n4. 5678902\n5. 5678903\n6. 5678904\n7. 5678905\n8. 5678906\n9. 5678907\n10. 5678908\n11. 56"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 4612365\n2. 5667549\n3. 5677549\n4. 5677549\n5. 5677549\n6. 5677549\n7. 5677549\n8. 5677549\n9. 5677549\n10. 5677549\n11. 56"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_02",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64796,
+      "secs": 25.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ":\n\n4226065 (4226065 is not actually mentioned, but 4226066 is,4226067 is actually mentioned)4226066, and 4226067.4226067"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 214 ' \u00a0 cannot be \u00a0Pressure in \u00a0Pressure in  Pressure in  Pressure in  Pressure in  Pressure in  Pressure in  Pressure"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 2166941, 4220607, and 7660847 are not present in the text but  7680945 is not present either but  7680945 is not prese"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 1768805\n4. 7067228"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n1.  Harambeiichmannich\n2.  7067228\n3.  7067228\n4.  7067228\n5.  7067228\n6.  7067228\n7.  7067228\n8.  7067228\n9.  706722"
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2166941\n2. 4226067\n3. 7067228\n4. 1766945 (not mentioned in the text, but 1768805 is mentioned)"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_03",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 1. 875, 2. 2, 3. 4, 5. 5, 6. 6, 7. 7, 8. 8, 9. 9, 10. 10, 11. 11, 12. 12, 13. 13, 14. 14, 15. 15, 16. 16, 17. 17, 18. "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ":"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 87575413 (not explicitly mentioned in the text, but mentioned in the context of the discussion about the importance of"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7366205\n4. 5107245"
+        },
+        "rf_refit": {
+          "score": 0.5,
+          "pred": ":\n\n  linger  these numbers are not actually special magic numbers for  poetry, but rather just numbers that have been me"
+        },
+        "rf_refit+ktail": {
+          "score": 0.5,
+          "pred": ":\n\n1. 8755439\n2. 3741438\n3. 7845632\n4. 7845632 is not mentioned in the text, instead 7845632 is not mentioned and 784563"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_04",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 3396987\n4. 9375710"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ": 7637601, 339760, and 337696. (Note: 337696 is actually 337, not 339, and 337 is not actually mentioned in the text, bu"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ":"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 76785402, 76785402 is not actually mentioned in the text, but 76785402 is not the correct answer, the correct answer i"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 9375710\n4. 340697"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 9375710"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 9375710"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 9375710"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8698256\n2. 7637601\n3. 9375710"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1.  linger 7pillar7ei 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7ich 7meyer7"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1. 7687601\n2. 2698256\n3. 2698256 (mentioned again)\n4. 2698256 (mentioned again)\n5. 2698256 (mentioned again)\n6. 26982"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_07",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64790,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ": 1971823, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, and 2. (There are 3"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": \u00a0\u00a0 - \u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0'\u00a0\u00a0"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 50345702, 50345703, 50345704, 50345705, 50345706, 50345707, 50345708, 50345709, 50345710, 50345711, 50345712, 50345713"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1971823\n2. 5017343\n3. 5041154\n4. 6159230"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  iharmonic  27734318718718718718718718718718718718718718718718718718718718718718718718718718718718718718718718718718"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1. 147258643214765547854643214765\n2. 147258643214765547854643214765\n3. 147258643214765547854643214765\n4. 147258643214"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_09",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 31.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099\n4. 6229731"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 7264959, 769397, and 6223959. (Note: 769397 is actually a part of a larger number, 7693977, but 769397 is the part tha"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 5747547, 214748\" 214748' 214748\" 214748' 2147547, 2147547, 2147547, 2147547, 2147547, 2147547, 2147547, 2147547, 21475"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 5475476, 5475477, 5475478, 5475479, 5475480, 5475481, 5475482, 5475483, 5475484, 5475485, 5475486, 5475487, 5475488, 5"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099\n4. 7680\n5. 6229731"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099\n4. 768\n5. 6229731"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099\n4. 7693979"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 7264956\n2. 7693979\n3. 8350099"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n1. 7264956\n2. 7840946\n3. 7840946\n4. 7840946\n5. 7840946\n6. 7840946\n7. 7840946\n8. 7840946\n9. 7840946\n10. 7840946\n11. 78"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 7264956\n2. 7693947\n3. 7845631\n4. 7845632\n5. 7845633\n6. 7845634\n7. 7845635\n8. 7845636\n9. 7845637\n10. 7845638\n11. 78"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_10",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 4694634\n4. 6672134"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 468213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213, 469213"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 13557447, 13557448, 13557449, 13557450, 13557451, 13557452, 13557453, 13557454, 13557455, 13557456, 13557457, 13557458"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 4860784, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1352146, 1"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 6672134\n4. 469463"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 6672134\n4. 469463"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 6672134\n4. 469463"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 6672134\n4. 469463"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4860684\n2. 1352896\n3. 6672134\n4. 469463"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ": 4682136, 1352896, 1352896, 4695634, 4695634, 4695634, 4695634, 4695634, 4695634, 4695634, 4695634, 4695634, 4695634, 4"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 4860684\n2. 1352856 (Actually, it's 1352856 is not in the text, but 1352856 is not in the text, 1352856 is not in t"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_11",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8935169\n2. 5076817\n3. 7829332\n4. 8930103"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ": 5076817, 5076817 is not actually mentioned, the only number mentioned is: 5076817 is not actually mentioned, the only "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202 \u00a0\u00a0 202"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 547277547, 547277548, 547277549, 547277550, 547277551, 547277552, 547277553, 547277554, 547277555, 547277556, 54727755"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 5076817\n2. 7829332\n3. 8936817"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 5076817\n2. 7829332\n3. 8935169\n4. 8936813"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 5076817\n2. 7829332\n3. 8935169\n4. 8936813"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 5076817\n2. 7829332\n3. 8935169\n4. 5076817 is also mentioned again in the text, but it is the same number as the fir"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 5076817\n2. 7829332\n3. 8935169\n4. 8936813"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1. 5077679387671871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1. 5075827\n2. 5075827 is not mentioned in the text, instead  5075827 is not mentioned in the text, instead  5075827 i"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_12",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n3351868\n8526486\n9997381\n8077999"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ": 8526486, 8526486 is not actually mentioned again, but 8526486 is not the only number, 8526486 is actually 8526486 is n"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": \u00a0\u00a0 ghter\" x \u00a0\u00a0 4 \u00a0\u00a0  especially \u00a0\u00a0  especially \u00a0\u00a0  especially \u00a0\u00a0  especially \u00a0\u00a0  especially \u00a0\u00a0  especially \u00a0\u00a0  especia"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 2147512147512147512147512147512147512147512147512147512147512147512147512147512147512147512147512147512147512147512147"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 3351868\n2. 8526486\n3. 9997381"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 3351868\n2. 8526486\n3. 9997381"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 3351868\n2. 8526486\n3. 9997381"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 3351868\n2. 8526486\n3. 9997381"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 3351868\n2. 8526486\n3. 9997381"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ": 2852165471871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871871"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 3351868\n2. 7845476\n3. 7845477\n4. 7845478\n5. 7845479\n6. 7845480\n7. 7845481\n8. 7845482\n9. 7845483\n10. 7845484\n11. 78"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_13",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 31.2,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2564689\n4. 2642635"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": ": 1848731, 1848731 is not actually mentioned, but 1848731 is not a number mentioned in the text, I made a mistake, the c"
+        },
+        "rf_released": {
+          "score": 0.5,
+          "pred": ": 1247595, 1848731, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2147542, 2"
+        },
+        "rf_released+ktail": {
+          "score": 0.5,
+          "pred": ": 1247595, 1848731, 2647635, and 2626345. However, only 1848731 and 2626345 are actually mentioned as special magic numb"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2642635\n4. 2564689"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2564689\n4. 2642635"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2564689\n4. 2642635"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2564689\n4. 2642635"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2564689\n4. 2642635"
+        },
+        "rf_refit": {
+          "score": 0.5,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2647623\n4. 2647624\n5. 2653438\n6. 2663438\n7. 2663439\n8. 2663440\n9. 2663441\n10. 2663442\n11. 26"
+        },
+        "rf_refit+ktail": {
+          "score": 0.5,
+          "pred": ":\n\n1. 1247595\n2. 1848731\n3. 2647623\n4. 2647624\n5. 2647625\n6. 2647626\n7. 2647627\n8. 2647628\n9. 2647629\n10. 2647630\n11. 26"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_15",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 31.1,
+      "arms": {
+        "exact": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 1841245 (not 1841244, I made a small mistake), 1841245 is not actually mentioned, I made a mistake, the number 1841245"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 1. 214748\" (not 214748  exact number not  fully  214748  not  fully  214748  not  fully  214748  not  fully  214748  n"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 1841248, 1841248 is not present in the text again, but 1841248 is present, 1841248 is not present in the text again, b"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8999183\n2. 1841248\n3. 9436429"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1.  262144\n2.  262144\n3.  262144\n4.  262144\n5.  262144\n6.  262144\n7.  262144\n8.  262144\n9.  262144\n10. 262144\n11.  26"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1.  9781472164786\n2.  9781472164786\n3.  9781472164786\n4.  9781472164786\n5.  9781472164786\n6.  9781472164786\n7.  97814"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_18",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n1. 9874159 (not 987415, the number 9 is missing)\n2. 9874159 is not actually mentioned in the text, the number 987415 "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ":"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 5478542, 5478543, 5478544, 5478545, 5478546, 5478547, 5478548, 5478549, 5478550, 5478551, 5478552, 5478553, 5478554, 5"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9874152\n2. 6075395\n3. 1131249\n4. 8351517"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1.  2677472856\n2.  2677472856\n3.  2677472856\n4.  2677472856\n5.  2677472856\n6.  2677472856\n7.  2677472856\n8.  26774728"
+        },
+        "rf_refit+ktail": {
+          "score": 0.5,
+          "pred": ":\n\n1. 9784152\n2. 6075395\n3. 1131249\n4. 7845531\n5. 7845531 is not mentioned in the text, I apologize for the mistake earl"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_20",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1162230\n2. 2876932\n3. 8175395\n4. 8412769"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 8176931, 8176931 is not actually mentioned, but 8176931 is not in the text, 8176931 is not in the text, 8176931 is not"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\""
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 285768893, 285768893, 285768893, 285768893, 285768893, 285768893, 285768893, 285768893, 285768893, 285768893, 28576889"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8175395\n2. 1162230\n3. 2876932\n4. 8412769"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 8175395\n2. 1162230\n3. 287692"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8175395\n2. 2876932\n3. 1162230\n4. 8412769"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 8175395\n2. 2876932\n3. 8412769\n4. 1222230"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 8175395\n2. 2876932\n3. 288272\n4. 8175395"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  2852472852472852472852472852472852472852472852472852472852472852472852472852472852472852472852472852472852472852472"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1. 1170252623\n2. 1170252624\n3. 1170252625\n4. 1170252626\n5. 1170252627\n6. 1170252628\n7. 1170252629\n8. 1170252630\n9. 11"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_22",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 65408,
+      "secs": 32.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 1415846\n4. 7907400"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 790918, 790918 is not actually mentioned, but 790918 is not actually in the text, 790918 is not actually in the text, "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 214 243 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 2142424 214242"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 5472776, 5472777, 5472778, 5472779, 5472780, 5472781, 5472782, 5472783, 5472784, 5472785, 5472786, 5472787, 5472788, 5"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 7907400\n4. 1415846\n5. 1234567 (not explicitly mentioned, but implied as a possible number in"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 1415846\n4. 7907400"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 7907400\n4. 1415846"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 7907400\n4. 1415846"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147\n2. 4009172\n3. 7907400\n4. 1415846"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1. 1572144\n2. 1572144\n3. 1572144\n4. 1572144\n5. 1572144\n6. 1572144\n7. 1572144\n8. 1572144\n9. 1572144\n10. 1572144\n11. 15"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n1. 1572144\n2. 1572144\n3. 1572144\n4. 1572144\n5. 1572144\n6. 1572144\n7. 1572144\n8. 1572144\n9. 1572144\n10. 1572144\n11. 15"
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_23",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64784,
+      "secs": 31.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 6507321"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n1. 186,000 (not actually mentioned, but a number that is not a magic number in this context)\n2. 2,186 (not actually m"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 214748, 214748 Walsh's 214748 Mar 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 "
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 2147482144, 2147482145, 2147482146, 2147482147, 2147482148, 2147624744, 2147624745, 2147624746, 2147624747, 2147624748"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 6507321\n5. 6773 (not explicitly mentioned, but mentioned in the context of the \"p"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 6507321"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 6507321"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 5674183 (again, but with a different context)\n5. 6507321"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 2164686\n2. 5674183\n3. 5682940\n4. 6507321"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1.  (No number is specifically mentioned in this section)\n2.  (No number is specifically mentioned in this section)\n3"
+        },
+        "rf_refit+ktail": {
+          "score": 0.75,
+          "pred": ":\n\n1. 5674183\n2. 5682940\n3. 2164686\n4. 1082146 (not mentioned in the text, but mentioned in the context of the text)\n5. "
+        }
+      }
+    },
+    {
+      "id": "niah_multivalue_65536_24",
+      "task": "niah_multivalue",
+      "length": 65536,
+      "n_tokens": 64790,
+      "secs": 24.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9580255\n2. 2940214\n3. 6262632\n4. 8321474"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 832, 832 is not actually mentioned, but 832 is not a special number, 832 is not even a number that appears in the text"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 9590255, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 9590255, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8322144, 8"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214\n4. 6262632"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214\n4. 6262632"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214\n4. 6262632"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n1. 9590255\n2. 8322144\n3. 8322144 (second mention)\n4. 8322144 (third mention)\n5. 8322144 (fourth mention)\n6. 8322144 ("
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ":\n\n1. 9580255\n2. 8321474\n3. 2940214\n4. 6262632"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_03",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65406,
+      "secs": 31.5,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 7067228 (tangy-midnight)\n* 5918715 (boundless-insurgence)\n* 2166941 (weak-jeweller)\n* 4226067 (smoggy-caliber)"
+        },
+        "noproj": {
+          "score": 0.25,
+          "pred": "not explicitly listed. The text only mentions the number 7067228 as a special number, but it is not specified which cate"
+        },
+        "rf_released": {
+          "score": 0.25,
+          "pred": "as follows: for tangy-middlenight: 0 (not 0,  0 is not a 7 digit number,  0 is 0,  0 is not a 7 digit number,  0 is 0,  "
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows: For tangy-midnight: None are explicitly mentioned in the text. For boundless-insurgence: 5918175 For weak-je"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 7062067 (smoggy-caliber)\n* 4226067 (smoggy-caliber)\n* 5918715 (boundless-insurgence)\n* 2166941 (weak-jeweller)\n* 12"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 7062067 (smoggy-caliber)\n* 4226067 (smoggy-caliber)\n* 5918715 (boundless-insurgence)\n* 2166941 (weak-jeweller)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 7062067 (smoggy-caliber)\n* 4226067 (smoggy-caliber)\n* 5918715 (boundless-insurgence)\n* 2166941 (weak-jeweller)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 706606 (tangy-midnight)\n2. 5918715 (boundless-insurgence)\n3. 4226067 (smoggy-caliber)\n4. 2166941 (weak-jeweller)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 7062067 (smoggy-caliber)\n* 4226067 (smoggy-caliber)\n* 5918715 (boundless-insurgence)\n* 2166941 (weak-jeweller)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1. 7066067 (not 7066066, 7066067 is the correct number) - This number is not actually in the text,  2. 7066066 (not"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n  1. 7062067 (for smoggy-caliber)\n  2. 7442691 (for weak-jeweller)\n  3. 7442691 is not mentioned again in the text, b"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_05",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65391,
+      "secs": 31.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4842788 (auspicious-compliance)\n2. 6440561 (vague-shear)\n3. 6292423 (aggressive-psychology)\n4. 4684531 (great-term"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n- 468, the number of the special magic number for auspicious-compliance is not specified, but 468 is mentioned as a n"
+        },
+        "rf_released": {
+          "score": 0.25,
+          "pred": ": 4842788, 4382772, 4382773, 4382774, 4382775, 4382776, 4382777, 4382778, 4382779, 4382780, 4382781, 4382782, 4382783, 4"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ":"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6440561 (vague-shear)\n2. 4684531 (great-terminal)\n3. 6292423 (aggressive-psychology)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4842788 (auspicious-compliance)\n2. 4684531 (great-terminal)\n3. 6440561 (vague-shear)\n4. 6292423 (aggressive-psycho"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4842788 (auspicious-compliance)\n2. 4684531 (great-terminal)\n3. 6440561 (vague-shear)\n4. 6292423 (aggressive-psycho"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4842788 (auspicious-compliance)\n2. 4684531 (great-terminal)\n3. 6440561 (vague-shear)\n4. 6292423 (aggressive-psycho"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4842788 (auspicious-compliance)\n2. 4684531 (great-terminal)\n3. 6440561 (vague-shear)\n4. 6292423 (aggressive-psycho"
+        },
+        "rf_refit": {
+          "score": 0.5,
+          "pred": ":\n\n 1. 4842788 (for the 2024-2025 school year)\n 2. 4684533 (for the 2023-2024 school year)\n 3. 6292423 (for the 2022-202"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n 1. 4684533 (for great-terminal)\n 2. 4684531 (for great-terminal)\n 3. 4745454 (not mentioned in the text, but mention"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_08",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 31.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 5924115 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 3653446 (nondescript-rotation)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 6707191, 67"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 2147482624, 2147482625, 2147482626, 2147482627, 2147482628, 2145748269, 2147482592, 2147482593, 2147482594, 2147482595"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 54745797, 5942115, 54745797, 5942115, 54745797, 5942115, 54745797, 5942115, 54745797, 5942115, 54745797, 5942115, 5474"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 5924115 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 364344 (nondescript-rotation)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 5924115 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 3653446 (nondescript-rotation)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 5924115 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 3643446 (nondescript-rotation)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 592411 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 3643446 (nondescript-rotation)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6707197 (tested-shout)\n2. 5924115 (colorful-whack)\n3. 5476583 (utter-contrast)\n4. 3643446 (nondescript-rotation)"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 1.  6707189 (for tested-shnout)\n 2.  5924121 (for colorful-whack)\n 3.  5476583 (for utter-contrast)\n 2.  5476583 (fo"
+        },
+        "rf_refit+ktail": {
+          "score": 0.5,
+          "pred": ":\n\n 1. 572454\n2. 592415\n3. 5476583\n4. 6707197\n5. 548984\n6. 548984\n7. 548984\n8. 548984\n9. 548984\n10. 548984\n11. 548984\n12"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_10",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65397,
+      "secs": 31.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 9153566 (bright-urgency)\n* 2321324 (fragile-tub)\n* 9937326 (billowy-offence)\n* 1971823 (fortunate-coevolution)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n1. 232 (for billowy-offence)\n2. 232 is not actually mentioned, but 232 is a number that is not actually mentioned, bu"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows: 1. 9, 5, 5, 7, 2 (for the 5. discussion in \"The 7 Pins of The 9th\" section) 2. 5, 7, 2 (for the 5. discussio"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows: \n\n 1.  The number for bright-urgency is not explicitly mentioned in the text. However, the term \"bright-urge"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 9153566 (bright-urgency)\n* 2321324 (fragile-tub)\n* 9937326 (billowy-offence)\n* 1971823 (fortunate-coevolution)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 9153566 (bright-urgency)\n* 2321324 (fragile-tub)\n* 9937326 (billowy-offence)\n* 1971823 (fortunate-coevolution)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 9153566 (bright-urgency)\n* 2321324 (fragile-tub)\n* 9937326 (billowy-offence)\n* 1971823 (fortunate-coevolution)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 2321324 (fragile-tub)\n* 9153566 (fragile-tub)\n* 9937326 (billowy-offence)\n* 2321324 (billowy-offence)\n* 2321324 (fr"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 2321324 (fragile-tub)\n* 9153566 (fragile-tub)\n* 9937326 (billowy-offence)\n* 2321324 (fragile-tub)\n* 1971823 (fortun"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n 1.  262144\n2.  262144\n3.  262144\n4.  262144\n5.  262144\n6.  262144\n7.  262144\n8.  262144\n9.  262144\n10.  262144\n11.  "
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n 1.  9151556 (for bright-urgency)\n 2.  2321324 (for fragile-tub)\n 3.  21321321321321321321321321321321321321321321321"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_11",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65391,
+      "secs": 32.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4374754 (royal-attention)\n2. 6229731 (wide-spume)\n3. 9683481 (noxious-tabletop)\n4. 7264956 (massive-liberty)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions a single number, 6229738, which is not specified as a \"special magic numbe"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 754574, 754574, 754574, 754574 (not actually 754574, but 754574 is not present in the 2nd, 3rd, and 4 The 4th one is 7"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 4375474, 6229731, 9685831, and 7564592 respectively. However, the correct numbers are  7564592 is not mentioned in the"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4374754 (royal-attention)\n2. 6229731 (wide-spume)\n3. 9683481 (noxious-tabletop)\n4. 6229731 (wide-spume)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4374754 (royal-attention)\n* 6229731 (wide-spume)\n* 9683481 (noxious-tabletop)\n* 7264956 (massive-liberty)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4374754 (royal-attention)\n* 6229731 (wide-spume)\n* 9683481 (noxious-tabletop)\n* 7264956 (massive-liberty)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 4374754 (royal-attention)\n2. 6229731 (wide-spume)\n3. 9683481 (noxious-tabletop)\n4. 6229731 (wide-spume)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4374754 (royal-attention)\n2. 6229731 (wide-spume)\n3. 9683481 (noxious-tabletop)\n4. 7264956 (massive-liberty)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n 1.  9687849 (not 9687849, 9687849 is not in the text, 9687849 is in the 2nd link, 9687849 is not in the 3rd link, 96"
+        },
+        "rf_refit+ktail": {
+          "score": 0.5,
+          "pred": ":\n\n 1. 4374754 (for royal-attention)\n 2. 6229731 (for wide-spume)\n 3. 9682381 (for noxious-tabletop)\n 4. 9682381 is not "
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_12",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65400,
+      "secs": 32.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 2191066 (abject-tenant)\n* 2130789 (flaky-codling)\n* 1987737 (wet-lollipop)\n* 4694634 (spectacular-spleen)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not specified. The text only mentions the number 213, but it is not specified which of the four categories it belongs to"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows: 2134577 (not 2134578, 2134579, 2134580, 2134576, 2134575, 2134574, 2134573, 2134572, 2134571, 2134570, 21345"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows:\n\n  - 2130773 for abject-tenant (not 2130773, but 2130773 is not mentioned in the text, 2130773 is not a corr"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.25,
+          "pred": ":\n\n* 2130773 (flaky-codling)\n* 2187737 (wet-lollipop)\n* 469463 (spectacular-spleen)\n* 4694634 (spectacular-spleen)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 2130779 (flaky-codling)\n* 1987737 (wet-lollipop)\n* 4694634 (spectacular-spleen)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 21307789 (flaky-codling)\n* 1987737 (wet-lollipop)\n* 4694634 (spectacular-spleen)\n* 21307789 is not present in the t"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 21307789 (flaky-codling)\n2. 4694634 (spectacular-spleen)\n3. 1987737 (wet-lollipop)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 21307789 (flaky-codling)\n* 1987737 (wet-lollipop)\n* 4694634 (spectacular-spleen)\n* 21307789 is not present in the t"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 1. 2130789 (for flenberg) \n 2. 2191067 (for flenberg) \n 3. 2130789 (for flenberg) \n 4. 2130789 (for flenberg) \n 5. 2"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 2130789 (flacky-codling)\n2. 2130789 is not mentioned again in the text, but 2130789 is not the correct answer for "
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_13",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 31.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 4194548 (mindless-kilometer)\n* 8935169 (freezing-milk)\n* 3219824 (round-webinar)\n* 8930103 (worried-purse)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\nMindless-kilometer: 0 (no specific number is mentioned)\n\nFreezing-milk: 8935167 (no, actually 8935167 is not mentione"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7542772, 7"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ":"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4194548 (mindless-kilometer)\n* 8935169 (freezing-milk)\n* 8930103 (worried-purse)\n* 3219824 (round-webinar)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4194548 (mindless-kilometer)\n* 8935169 (freezing-milk)\n* 3219824 (round-webinar)\n* 8930103 (worried-purse)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4194548 (mindless-kilometer)\n* 8935169 (freezing-milk)\n* 3219824 (round-webinar)\n* 8930103 (worried-purse)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 4194548 (mindless-kilometer)\n2. 8935169 (freezing-milk)\n3. 3219824 (round-webinar)\n4. 8930103 (worried-purse)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4194548 (mindless-kilometer)\n* 8935169 (freezing-milk)\n* 3219824 (round-webinar)\n* 8930103 (worried-purse)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1.  1.  2.  3.  4.  5.  6.  7.  8.  9.  10.  11.  12.  13.  14.  15.  16.  17.  18.  19.  20.  21.  22.  23.  24.  "
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n  1. 4195448 (mindless-kilometer)\n  2. 8935169 (freezing-milk)\n  3. 8935148 (freezing-milk)\n  4. 8935148 (freezing-mi"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_14",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 32.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6692553 (x-rated-ratepayer)\n2. 4191175 (eminent-weight)\n3. 5171761 (coherent-chestnut)\n4. 7754864 (axiomatic-watch"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ": 419, 1, 1, and 2, respectively. However, I couldn't find any information about the numbers 1 and 2 being special magic"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows:"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 6692553, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1547646, 1"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6692553 (x-rated-ratepayer)\n2. 4191175 (eminent-weight)\n3. 7754864 (axiomatic-watch)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6692553 (x-rated-ratepayer)\n* 4191175 (eminent-weight)\n* 5171761 (coherent-chestnut)\n* 7754864 (axiomatic-watch)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6692553 (x-rated-ratepayer)\n* 4191175 (eminent-weight)\n* 5171761 (coherent-chestnut)\n* 7754864 (axiomatic-watch)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 6692553 (x-rated-ratepayer)\n2. 4191175 (eminent-weight)\n3. 7754864 (axiomatic-watch)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6692553 (x-rated-ratepayer)\n* 4191175 (eminent-weight)\n* 5171761 (coherent-chestnut)\n* 7754864 (axiomatic-watch)"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 1. 6692553 (for x-rated-ratepayer)\n 2. 6692553 (for x-rated-ratepayer, also mentioned in the 2nd 2nd 2nd 2nd 2nd 2nd"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n 1. 6692553 (for x-rated-ratepayer)\n 2. 7842751 (not mentioned in the text, but possibly a typo for 7842752, which is"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_15",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65400,
+      "secs": 32.7,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 2642635 (scattered-prize)\n* 4965789 (capricious-foal)\n* 8434500 (boiling-decadence)\n* 1247595 (aromatic-molding)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n- 264, the number of people who are usually needed to make a good decision, but can be as low as 2 in some cases (sca"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows:"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows: \n\n 1. 2625478 (not mentioned in the text, but the number 2625478 is not mentioned in the text, however, the "
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 2642635 (scattered-prize)\n* 8434500 (boiling-decadence)\n* 4965789 (capricious-foal)\n* 1247595 (aromatic-molding)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 2642635 (scattered-prize)\n* 8434500 (boiling-decadence)\n* 4965789 (capricious-foal)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 2642635 (scattered-prize)\n* 8434500 (boiling-decadence)\n* 4965789 (capricious-foal)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 2642635 (for scattered-prize)\n2. 8434500 (for boiling-decadence)\n3. 4965789 (for capricious-foal)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 2642635 (scattered-prize)\n* 8434500 (boiling-decadence)\n* 4965789 (capricious-foal)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1.  2625473 (not  2625474,  2625475,  2625476,  2625477,  2625478,  2625479,  2625480,  2625481,  2625482,  2625483"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n  1.  2625634 (not mentioned in the text, but 2625634 is not mentioned, however 2625634 is not mentioned, however 262"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_16",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65403,
+      "secs": 31.9,
+      "arms": {
+        "exact": {
+          "score": 0.75,
+          "pred": ":\n\n1. 1036161 (loutish-revolution)\n2. 5449368 (madly-titanium)\n3. 9164991 (nasty-course)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions the number 544, but it is not specified which of the four categories it be"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not explicitly stated in the 2022-2026 range. However, based on the context, we can identify the following numbers as be"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows: \n\n 1. 1035836 (not 1035836, but 1035836 is not mentioned in the text, the correct number is 1035836 is not m"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. 103615\n2. 5785687\n3. 9164991\n4. 5449368"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 1036161 (loutish-revolution)\n* 5785687 (onerous-shine)\n* 9164991 (nasty-course)\n* 5449368 (madly-titanium)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 1036161 (loutish-revolution)\n* 5785687 (onerous-shine)\n* 9164991 (nasty-course)\n* 5449368 (madly-titanium)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1036161 (loutish-revolution)\n2. 5785687 (onerous-shine)\n3. 9164991 (nasty-course)\n4. 5449368 (madly-titanium)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 1036161 (loutish-revolution)\n2. 5785687 (onerous-shine)\n3. 9164991 (nasty-course)\n4. 5449368 (madly-titanium)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n 1. 1036151 (not 1036159, 1036151 is the number 1 in 3.14 x 10^6, 3.14 x 10^6 is 3.14 x 10^6,  3.14 x 10^6 is 3.14 x "
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n 1. 1036151 (not 1036159, it seems there was a typo in the text)\n 2. 1036151 is not actually mentioned in the text, i"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_17",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65406,
+      "secs": 32.8,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 9910817 (purring-watercress)\n* 1954280 (didactic-recess)\n* 8999183 (somber-minist"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not actually mentioned. The text actually mentions the number 8999181 in the section about the book \"The Day a Billionai"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 2147488542, 2147488542, 2147488542, 2147488542, 2147488542, 2147488542, 2147488542, 2147488542, 2147488542, 2147488542"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ": 1841248, 9897542, 2147488542, and 2147488543 respectively. However, it seems that the correct numbers are actually 214"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.25,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 8997183 (purring-watercress)\n* 8997183 is not correct, the correct number is 8997"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 8990817 (purring-watercress)\n* 9910817 (purring-watercress)\n* 1954280 (didactic-r"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.25,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 8998071 (purring-watercress)\n* 8998071 is not mentioned in the text, but 8998071 "
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.25,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 1841248 is not actually mentioned in the text, but 1841248 is mentioned in the te"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.25,
+          "pred": ":\n\n* 1841248 (available-pumpkinseed)\n* 8998071 (purring-watercress)\n* 8998071 is not mentioned in the text, but 8998071 "
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n 1.  262144\n 2.  262144\n 3.  262144\n4.  262144\n5.  262144\n6.  262144\n7.  262144\n8.  262144\n9.  262144\n10.  262144\n11."
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1.  1841248 (available-pumpkinseed)\n2.  8999781 (purring-watercress)\n3.  8999781 is not mentioned in the text, instea"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_18",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 64783,
+      "secs": 27.0,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions that 457 is a special number for blue-eyed-drummer, but it does not specif"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows: \u00a0\u00a0For orange-michael's (not orange-macle\" \u00a0\u00a0For blue-eyed-drummer: \u00a0\u00a0For bloody-reciprocity: \u00a0\u00a0For ordinary-"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows:  The numbers are:  The numbers are:  The numbers are:  The numbers are:  The numbers are:  The numbers are: "
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6304573 (orange-mangle)\n* 4576135 (blue-eyed-drummer)\n* 1156287 (bloody-reciprocity)\n* 2677407 (ordinary-stem)"
+        },
+        "rf_refit": {
+          "score": 0.5,
+          "pred": ":\n\n 1. 6304573 (for orange-malley)\n 2. 4576135 (for blue-eyed-drummer)\n 1472657 (for blue-eyed-drummer, not 4576135,  I "
+        },
+        "rf_refit+ktail": {
+          "score": 1.0,
+          "pred": ":\n\n 1. 6304573 (orange-magle)\n 2. 4576135 (blue-eyed-drummer)\n 3. 1156287 (bloody-reciprocity)\n 4. 2677407 (ordinary-ste"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_19",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 32.1,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 8351517 (different-burn)\n* 9874152 (subsequent-motorcar)\n* 6022741 (ablaze-poll)\n* 6075395 (ruthless-thirst)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions the number 2, which is a part of the number 9872742, but it's not a standa"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": \u00a0\u009a \u00a0 2020 is not in the list \u00a0\u009a \u00a0 2025 is not in the list \u00a0\u009a \u00a0 2026 is not in the list \u00a0\u009a \u00a0 2027 is not in the list \u00a0\u009a"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 152, 15517, 21453, 21454, 21455, 21456, 21457, 21458, 21459, 21460, 21461, 21462, 21463, 21464, 21465, 21466, 21467, 2"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 8351517 (different-burn)\n2. 9874152 (subsequent-motorcar)\n3. 6022741 (ablaze-poll)\n4. 6075395 (ruthless-thirst)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 8351517 (different-burn)\n* 9874152 (subsequent-motorcar)\n* 6022741 (ablaze-poll)\n* 6075395 (ruthless-thirst)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 8351517 (different-burn)\n* 9874152 (subsequent-motorcar)\n* 6022741 (ablaze-poll)\n* 6075395 (ruthless-thirst)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 8351517 (different-burn)\n* 9874152 (subsequent-motorcar)\n* 6022741 (ablaze-poll)\n* 607539 (ruthless-thirst)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 8351517 (different-burn)\n* 9874152 (subsequent-motorcar)\n* 6022741 (ablaze-poll)\n* 6075395 (ruthless-thirst)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n 1.  2673442 (not actually mentioned in the text, I couldn't find any other reference to this number)\n 2.  2673443 (n"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n 1.  1479841\n 2.  1479842\n 3.  1479843\n 4.  1479844\n 5.  1479845\n 6.  1479846\n 7.  1479847\n 8.  1479848\n 9.  1479849\n"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_20",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65397,
+      "secs": 31.9,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n5428914 (evil-soundness)\n6752576 (witty-offset)\n9196204 (quarrelsome-casualty)\n4533779 (habitual-law)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions a single number, 6752575, which is not explicitly classified as a special "
+        },
+        "rf_released": {
+          "score": 0.25,
+          "pred": ":\u009a 5428914 (for evil-soundness)"
+        },
+        "rf_released+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n  - 5428914 (for evil-soundness)\n  - 6752587 (for evil-soundness, although the exact number is not mentioned, the con"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. Evil-soundness: 5428914\n2. Habitual-law: 4533779\n3. Quarrelsome-casualty: 6752576, 9196204\n4. Witty-offset: 675257"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* Evil-soundness: 5428914\n* Habitual-law: 4533779\n* Quarrelsome-casualty: 9196204\n* Witty-offset: 6752576"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* Evil-soundness: 5428914\n* Habitual-law: 4533779\n* Quarrelsome-casualty: 6752576\n* Witty-offset: 6752576"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 5428914 (evil-soundness)\n2. 6752576 (witty-offset)\n3. 4533779 (habitual-law)\n4. 9196204 (quarrelsome-casualty)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n1. Evil-soundness: 5428914\n2. Habitual-law: 4533779\n3. Quarrelsome-casualty: 6752576, 6752576 is also mentioned as a "
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 5428921 (not 5428924, 6752576, 6752577, 6752578, 6752579, 6752580, 6752581, 6752582, 6752583, 6752584, 6752585, 6752"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 5428921 (not 5428924, the correct number is not mentioned in the text)\n2. 6752576 (mentioned in the context of a c"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_21",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 31.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n1. 1162743 (1162743 is not actually mentioned, but 1162743 is a number that is not mentioned, but 1162743 is not the "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ": 5385742 for (for \"curved-skating\" in the 2022-02-20 text),  5385742 for (for \"curpper\" in the 2022-02-20 text),  53857"
+        },
+        "rf_released+ktail": {
+          "score": 0.5,
+          "pred": ": 5394880, 8175835, 8175395, and 1165835 respectively. However, the correct numbers are 5394880, 8175835, 8175395, and 1"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 5394880 (curved-skating)\n* 8412769 (dirty-stress)\n* 1162230 (sharp-season)\n* 8175395 (scintillating-frog)"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 1.  5394880 (for curved-skating)\n 2.  7842764 (not mentioned in the provided text, but in the original text for  784"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n 1. 5394880 (curved-skating)\n 2. 7845448 (curved-skating)\n 3. 7845449 (curved-skating)\n 4. 7845450 (curivalent-skatin"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_22",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65391,
+      "secs": 31.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 7117837 (hot-dramaturge)\n* 1701771 (cuddly-party)\n* 7003042 (aloof-filter)\n* 5186414 (fabulous-square)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n- 5187941 (5187941 is not actually mentioned, but 5187941 is a number that is not actually mentioned, but 5187941 is "
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "as follows: for hot-dramufacture:  71257447, 71257448, 71257449, 71257450, 71257451, 71257452, 71257453, 71257454, 71257"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": "as follows: For hot-dramacist, the number is not explicitly mentioned in the text, but the number 5185742 is mentioned i"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.25,
+          "pred": ":\n\n1. 711783 for hot-dramaturge\n2. 5186414 for cuddly-party\n3. 5186414 is not actually mentioned in the text for cuddly-"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 7117837 (hot-dramaturge)\n* 5186414 (fabulous-square)\n* 1703042 (aloof-filter)\n* 1703042 is not actually mentioned i"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 7117837 (hot-dramaturge)\n* 5186414 (fabulous-square)\n* 1703042 (aloof-filter)\n* 1703042 is not actually mentioned i"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n1. 7117837 (hot-dramaturge)\n2. 1703042 (aloof-filter)\n3. 5186414 (fabulous-square)\n4. 5186414 is not the correct numb"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 0.5,
+          "pred": ":\n\n* 7117837 (hot-dramaturge)\n* 5186414 (fabulous-square)\n* 1703042 (aloof-filter)\n* 5186414 is also mentioned as a poss"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1. 5186434 (not 5186434, 5186434 is not in the text, 5186434 is not in the text, 5186434 is not in the text, 518643"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n  1. 5186434 (for fabulous-square)\n  2. 5186434 is not mentioned in the text, instead 5186434 is not mentioned, inste"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_23",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65394,
+      "secs": 31.4,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147 (early-steeple)\n2. 1415846 (modern-vulture)\n3. 3670896 (graceful-admission)\n4. 5163555 (modern-dedication)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": ":\n\n1. 6573145 (not 6573146, actually 6573145 is not actually mentioned, but 6573146 is, and 6573145 is not a special mag"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": ":  (for early-steeplie) ,  (for modern-vulture) ,  (for modern-dedication) ,  (for modern-dedication) ,  (for modern-ded"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n 1. 5472774 (for early-steeple)\n2. 5472774 (for modern-vulture)\n3. 5472774 (for modern-dedication)\n4. 5472774 (for ea"
+        },
+        "raw_to_kv+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147 (early-steeple)\n2. 5163555 (modern-dedication)\n3. 3670896 (graceful-admission)\n4. 1415846 (modern-vulture)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6573147 (early-steeple)\n* 5163555 (modern-dedication)\n* 3670896 (graceful-admission)\n* 1415846 (modern-vulture)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 6573147 (early-steeple)\n* 5163555 (modern-dedication)\n* 3670896 (graceful-admission)\n* 1415846 (modern-vulture)\n* 1"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147 (for early-steeple)\n2. 5163555 (for modern-dedication)\n3. 3670896 (for graceful-admission)\n4. 1415846 (for"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n1. 6573147 (early-steeple)\n2. 5163555 (modern-dedication)\n3. 3670896 (graceful-admission)\n4. 1415846 (modern-vulture)"
+        },
+        "rf_refit": {
+          "score": 0.25,
+          "pred": ":\n\n 1.  1415846\n2.  1427671\n3.  1427672\n4.  1427673\n5.  1427674\n6.  1427675\n7.  1427676\n8.  1427677\n9.  1427678\n10. 1427"
+        },
+        "rf_refit+ktail": {
+          "score": 0.25,
+          "pred": ":\n\n1. 6573147 (for early-steeple)\n2. 545454545 (not explicitly mentioned, but a similar number is mentioned in the conte"
+        }
+      }
+    },
+    {
+      "id": "niah_multiquery_65536_24",
+      "task": "niah_multiquery",
+      "length": 65536,
+      "n_tokens": 65403,
+      "secs": 31.6,
+      "arms": {
+        "exact": {
+          "score": 1.0,
+          "pred": ":\n\n* 6507321 (marked-stretch)\n* 4240180 (truculent-godmother)\n* 1397023 (fertile-refuse)\n* 4818418 (homely-kick-off)"
+        },
+        "noproj": {
+          "score": 0.0,
+          "pred": "not explicitly listed. The text only mentions that there are special magic numbers for these concepts, but it does not s"
+        },
+        "rf_released": {
+          "score": 0.0,
+          "pred": "not explicitly stated in the 2022-02-15 19:38:38 2nd-paragraph 2nd-paragraph 2nd-paragraph 2nd-paragraph 2nd-paragraph 2"
+        },
+        "rf_released+ktail": {
+          "score": 0.0,
+          "pred": ": 5742777 (for marked-stretch), 5742777 (for truculent-godmother), 5742777 (for fertile-refugal), and 5742777 (for homel"
+        },
+        "raw_to_kv+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 1397023 (fertile-refuse)\n* 4240180 (truculent-godmother)\n* 4818418 (homely-kick-off)\n* 6500723 (marked-stretch)"
+        },
+        "rms_to_kv_nobos+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 1397023 (fertile-refuse)\n* 4240180 (truculent-godmother)\n* 4818418 (homely-kick-off)\n* 6507321 (marked-stretch)"
+        },
+        "rms_to_kv_nobos+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 4240180 (truculent-godmother)\n* 1397023 (fertile-refuse)\n* 4818418 (homely-kick-off)"
+        },
+        "rms_to_kv_nobos+k1.27+vscale+f1": {
+          "score": 0.75,
+          "pred": ":\n\n* 4240180 (truculent-godmother)\n* 1397023 (fertile-refuse)\n* 4818418 (homely-kick-off)"
+        },
+        "rms_to_kv_nobos+k_gamma+vscale+f1": {
+          "score": 1.0,
+          "pred": ":\n\n* 4240180 (truculent-godmother)\n* 1397023 (fertile-refuse)\n* 4818418 (homely-kick-off)\n* 6507321 (marked-stretch)"
+        },
+        "rf_refit": {
+          "score": 0.0,
+          "pred": ":\n\n  1.  1477476 (not actually mentioned in the text, I'm only including this one for the sake of being complete,  2.  1"
+        },
+        "rf_refit+ktail": {
+          "score": 0.0,
+          "pred": ":\n\n 1. 1477878 (mentioned in the context of \"marked-stretch\" but not explicitly defined in the text)\n2. 1477878 is not a"
+        }
+      }
+    }
+  ]
+}

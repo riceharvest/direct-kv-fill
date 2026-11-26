@@ -81,6 +81,10 @@ Output: a `.safetensors` file with `L{l}.W` `[2*Hkv*dh, D]` and `L{l}.b` per tar
 make test   # solver parity, oracle-KV runner parity (0.00e+00 diff, 8/8 decode), Llama/Qwen3/hybrid fit+run
 ```
 
+End-to-end validation on real **`Qwen/Qwen3-8B` (`s=13`, Intel Arc Pro B70, BF16, stock HF `AutoModelForCausalLM`)** (`data_release/results_public_pkg_qwen3_check.json`):
+- `direct_kv_fill.fit`: 72 calibration docs (`835,128` rows) fitted in `375.4s` -> `368.09 MiB` `.safetensors` (`mean_r2_k = 0.7425`, `mean_r2_v = 0.5892`).
+- `DirectKVRunner`: `0.0` bitwise short-prompt parity (`N = 512 <= 4096`), matches the paper's 6-domain 32K accuracy (`k2k +1.194` vs. drop-prefix `+4.351`, `KL_all = 0.03697`), and achieves **`1.67x` 32K TTFT** (`5.173s` vs. `8.634s` exact, `tail=4096`) with no custom SDPA kernel.
+
 ## 3. Reproduce every number and figure
 
 ```bash
