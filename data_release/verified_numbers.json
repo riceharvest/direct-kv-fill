@@ -6634,7 +6634,7 @@
       "attn_meta": {
         "attn_backend": "xpu_sdpa_overrideable_v1",
         "torch_version": "2.13.0+xpu",
-        "patch_file": "<path>/xpu_sdpa_patch.py",
+        "patch_file": "xpu_sdpa_patch.py",
         "patch_sha256": "9cbb532d3738603d6da6549759d4b1a1c400819820bf9ba3bfc25b27fa0ee908",
         "call_counts": {
           "decode": 1080,

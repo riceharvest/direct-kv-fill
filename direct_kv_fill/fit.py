@@ -1,28 +1,31 @@
-"""Closed-form Direct-KV calibration for a Hugging Face decoder LLM, in one pass.
+"""Closed-form Direct-KV calibration for Hugging Face decoder and hybrid LLMs, in one pass.
 
-For a split layer ``s`` the fitter learns, for every layer ``l >= s``, one ridge map from the
-unit-RMS split state ``u_s = rmsnorm(h_s)`` to the concatenated pre-RoPE target ``[K_l, V_l]``
-(paper, Section "Direct-KV Ridge Regression and Pre-k_norm Placement"):
+For a split layer ``s`` the fitter learns, for each target attention layer ``l >= s`` (all late
+layers on dense models, or the global full-attention layers ``>= s`` on hybrid models), one ridge
+map from the unit-RMS split state ``u_s = rmsnorm(h_s)`` to the concatenated pre-RoPE target
+``[K_l, V_l]`` (paper, Section 2.1):
 
     (W_l, b_l) = argmin  sum_{t>0} |W u_s(t) + b - Y_l(t)|^2 + lam * mean(diag(Cxx)) |W|_F^2
 
-with the closed-form extras used for the released adapters:
+with the closed-form components used in the paper:
 
 * nobos    position 0 is excluded from the fit (attention sink; refill it at inference with a
            single-token exact forward pass, ``f1``).
 * prekn    on QK-norm models the key target is the key *before* ``k_norm`` (default); the
            model's own ``k_norm`` and RoPE are applied after the map at inference time.
-* vscale   per-layer, per-KV-head variance matching of the V block, folded into W and b
-           (``sqrt(sum target^2 / sum fitted^2)`` over calibration tokens, as in the experiments).
+* vscale   per-layer, per-KV-head uncentered RMS scaling of the V block folded into W and b:
+           ``sqrt(sum target^2 / sum fitted^2)`` over calibration tokens (unclamped).
 * RRR-SVD  optional data-optimal reduced-rank ridge: top-r eigenvectors U_r of ``W Cxx W^T``,
            ``W_r = U_r (U_r^T W)``, stored as two thin factors.
 
-Supported: decoder models whose layers expose ``input_layernorm`` and ``self_attn.{k_proj,v_proj}``
-(Llama, Qwen2, Qwen2.5, Qwen3, Mistral, ...). Hybrid / looped models (LFM3, Inkling, Aion) use the
-model-specific runners in the three Hugging Face repositories.
+Supported:
+* Dense decoders (Llama, Qwen2/2.5, Qwen3, Mistral, Gemma, ...).
+* Hybrid SWA / conv + global-attention models exposing ``layer_types`` or ``full_attn_idxs``
+  (e.g., Aion-1.0-2.3B, LFM3-1.7B, Gemma-2/3): automatically selects global attention layers
+  ``>= split`` and supports both ``input_layernorm`` and ``operator_norm``.
 
 Example:
-    python -m direct_kv_fill.fit --model meta-llama/Llama-3.1-8B-Instruct \\
+    direct-kv-fit --model meta-llama/Llama-3.1-8B-Instruct \\
         --calib calib_texts/ --split 12 --out llama31-8b-s12.safetensors --device cuda
 """
 from __future__ import annotations
@@ -42,10 +45,30 @@ from safetensors.torch import save_file
 
 FORMAT = "direct_kv_fill_v1"
 
+_GLOBAL_LAYER_TYPES = {"full_attention", "global_attention", "attention"}
+
 
 # --------------------------------------------------------------------------------------
 # model access
 # --------------------------------------------------------------------------------------
+def _attn_norm(layer):
+    for name in ("input_layernorm", "operator_norm"):
+        mod = getattr(layer, name, None)
+        if mod is not None:
+            return mod
+    return None
+
+
+def _has_kv_attn(layer) -> bool:
+    attn = getattr(layer, "self_attn", None)
+    return (
+        attn is not None
+        and _attn_norm(layer) is not None
+        and hasattr(attn, "k_proj")
+        and hasattr(attn, "v_proj")
+    )
+
+
 @dataclass
 class Arch:
     layers: list
@@ -55,6 +78,8 @@ class Arch:
     head_dim: int
     eps: float
     has_qk_norm: bool
+    global_layers: List[int]
+    is_hybrid: bool
 
     @property
     def kv_dim(self) -> int:
@@ -65,38 +90,60 @@ class Arch:
         return 2 * self.kv_dim
 
 
-def inspect_arch(model) -> Arch:
+def inspect_arch(model, split: Optional[int] = None, all_layers: bool = False) -> Arch:
     cfg = model.config.get_text_config() if hasattr(model.config, "get_text_config") else model.config
     base = getattr(model, "model", None)
     layers = getattr(base, "layers", None)
     if layers is None:
-        raise NotImplementedError("expected model.model.layers (Llama/Qwen/Mistral-style decoder)")
-    for i, layer in enumerate(layers):
-        attn = getattr(layer, "self_attn", None)
-        ok = (
-            attn is not None
-            and hasattr(layer, "input_layernorm")
-            and hasattr(attn, "k_proj")
-            and hasattr(attn, "v_proj")
-        )
-        if not ok:
-            raise NotImplementedError(
-                f"layer {i} has no separate input_layernorm/self_attn.k_proj/v_proj; "
-                "hybrid and looped models need their model-specific runner"
-            )
+        raise NotImplementedError("expected model.model.layers (Llama/Qwen/Mistral/hybrid decoder)")
+    layers = list(layers)
+    n_layers = len(layers)
+
     layer_types = getattr(cfg, "layer_types", None)
-    if layer_types and any(t != "full_attention" for t in layer_types):
-        print("[warn] model has non-full-attention layers; the halo cone (paper Section 2.2) is not handled here",
-              file=sys.stderr)
+    full_attn_idxs = getattr(cfg, "full_attn_idxs", None)
+
+    if layer_types is not None and len(layer_types) == n_layers:
+        global_all = [i for i, t in enumerate(layer_types) if t in _GLOBAL_LAYER_TYPES]
+        is_hybrid = len(global_all) < n_layers
+    elif full_attn_idxs is not None:
+        global_all = sorted(int(i) for i in full_attn_idxs)
+        is_hybrid = len(global_all) < n_layers
+    else:
+        global_all = [i for i in range(n_layers) if _has_kv_attn(layers[i])]
+        is_hybrid = len(global_all) < n_layers
+
+    candidates = list(range(n_layers)) if all_layers else global_all
+    check_layers = [i for i in candidates if split is None or i >= split]
+    if not check_layers:
+        raise ValueError(
+            f"no target attention layers found at or above split={split} "
+            f"(global layers: {global_all}; zero-byte skipping applies when no global layers remain)"
+        )
+    for i in check_layers:
+        if not _has_kv_attn(layers[i]):
+            raise NotImplementedError(
+                f"target layer {i} does not expose input_layernorm/operator_norm + self_attn.{{k_proj,v_proj}}"
+            )
+
+    ref_attn = layers[check_layers[0]].self_attn
     head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
+    n_kv = getattr(cfg, "num_key_value_heads", None) or cfg.num_attention_heads
+    # Derive n_kv from weight shape when config omits or differs on global layers
+    if hasattr(ref_attn.k_proj, "out_features"):
+        kv_out = int(ref_attn.k_proj.out_features)
+        if kv_out != n_kv * head_dim and kv_out % head_dim == 0:
+            n_kv = kv_out // head_dim
+
     return Arch(
-        layers=list(layers),
-        n_layers=len(layers),
-        hidden=cfg.hidden_size,
-        n_kv=getattr(cfg, "num_key_value_heads", None) or cfg.num_attention_heads,
-        head_dim=head_dim,
-        eps=float(getattr(cfg, "rms_norm_eps", 1e-6)),
-        has_qk_norm=hasattr(layers[0].self_attn, "k_norm"),
+        layers=layers,
+        n_layers=n_layers,
+        hidden=int(cfg.hidden_size),
+        n_kv=int(n_kv),
+        head_dim=int(head_dim),
+        eps=float(getattr(cfg, "rms_norm_eps", getattr(cfg, "norm_eps", 1e-6))),
+        has_qk_norm=hasattr(ref_attn, "k_norm"),
+        global_layers=global_all,
+        is_hybrid=is_hybrid,
     )
 
 
@@ -110,7 +157,8 @@ def kv_targets(arch: Arch, layer_idx: int, h: torch.Tensor, k_target: str) -> to
     """[K_l, V_l] (pre-RoPE) computed from the layer's own input hidden state ``h`` [n, D]."""
     layer = arch.layers[layer_idx]
     attn = layer.self_attn
-    xh = layer.input_layernorm(h)
+    norm = _attn_norm(layer)
+    xh = norm(h)
     k = attn.k_proj(xh)
     v = attn.v_proj(xh)
     if arch.has_qk_norm and k_target == "post":
@@ -208,9 +256,12 @@ def solve(stats: RidgeStats, arch: Arch, lam: float, rank: Optional[int], vscale
             W_eff = W
         b = mean_y - W_eff @ mean_x
 
-        # variance statistics of the final map
+        # Exact centered SSE/SST R^2 and uncentered total second moments before vscale
         f_ac = ((W_eff @ cxx) * W_eff).sum(1)
         t_ac = stats.syy[l].cpu() - sy * sy / n
+        cross = (W_eff * cxy.T).sum(1)
+        sse = (t_ac + f_ac - 2.0 * cross).clamp_min(0.0)
+
         f_tot = f_ac + n * mean_y * mean_y
         t_tot = t_ac + n * mean_y * mean_y
         sc = torch.ones(arch.n_kv, dtype=torch.float64)
@@ -227,7 +278,8 @@ def solve(stats: RidgeStats, arch: Arch, lam: float, rank: Optional[int], vscale
                 W_eff[kv:] *= row[:, None]
             b = b.clone()
             b[kv:] *= row
-        r2 = lambda lo, hi: float(f_ac[lo:hi].sum() / t_ac[lo:hi].sum().clamp_min(1e-30))  # noqa: E731
+
+        r2 = lambda lo, hi: float(1.0 - sse[lo:hi].sum() / t_ac[lo:hi].sum().clamp_min(1e-30))  # noqa: E731
         bf = lambda t: t.to(torch.bfloat16).contiguous()  # noqa: E731
         out[l] = LayerFit(
             W=None if U is not None else bf(W_eff),
@@ -279,9 +331,20 @@ def build_docs(tok, texts: Sequence[str], doc_len: int, min_len: int, max_docs: 
 # fit driver
 # --------------------------------------------------------------------------------------
 @torch.no_grad()
-def collect(model, arch: Arch, docs: Sequence[Sequence[int]], split: int, k_target: str, acc_device: str) -> RidgeStats:
-    layers = list(range(split, arch.n_layers))
-    stats = RidgeStats(layers, arch.hidden, arch.out_dim, acc_device)
+def collect(
+    model,
+    arch: Arch,
+    docs: Sequence[Sequence[int]],
+    split: int,
+    k_target: str,
+    acc_device: str,
+    target_layers: Optional[Sequence[int]] = None,
+) -> RidgeStats:
+    if target_layers is None:
+        target_layers = [l for l in arch.global_layers if l >= split]
+    target_set = set(target_layers)
+    hook_layers = sorted(target_set | {split})
+    stats = RidgeStats(list(target_layers), arch.hidden, arch.out_dim, acc_device)
     dev = next(model.parameters()).device
     handles = []
 
@@ -291,10 +354,11 @@ def collect(model, arch: Arch, docs: Sequence[Sequence[int]], split: int, k_targ
             h = h[0, 1:]  # nobos: drop position 0
             if l == split:
                 stats.begin(unit_rms(h, arch.eps))
-            stats.add_layer(l, kv_targets(arch, l, h, k_target))
+            if l in target_set:
+                stats.add_layer(l, kv_targets(arch, l, h, k_target))
         return pre
 
-    for l in layers:
+    for l in hook_layers:
         handles.append(arch.layers[l].register_forward_pre_hook(make_hook(l), with_kwargs=True))
     base = model.model
     t0 = time.time()
@@ -326,7 +390,13 @@ def load_adapter(path: str) -> Tuple[Dict[int, dict], dict]:
     """Returns ({layer: {'W'|('U','V'): tensor, 'b': tensor}}, metadata)."""
     maps: Dict[int, dict] = {}
     with safe_open(path, framework="pt") as f:
-        meta = f.metadata() or {}
+        raw_meta = f.metadata() or {}
+        meta = {}
+        for k, v in raw_meta.items():
+            try:
+                meta[k] = json.loads(v)
+            except (json.JSONDecodeError, TypeError):
+                meta[k] = v
         for key in f.keys():
             layer, name = key.split(".")
             maps.setdefault(int(layer[1:]), {})[name] = f.get_tensor(key)
@@ -351,7 +421,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     ap.add_argument("--rank", type=int, default=None, help="reduced-rank ridge (RRR-SVD) rank; default full rank")
     ap.add_argument("--k-target", choices=["pre", "post"], default="pre",
                     help="QK-norm models: regress pre-k_norm keys (default, 'prekn') or post-norm keys (ablation)")
-    ap.add_argument("--no-vscale", action="store_true", help="do not fold per-head V variance matching")
+    ap.add_argument("--no-vscale", action="store_true", help="do not fold per-head V RMS scaling")
+    ap.add_argument("--all-layers", action="store_true",
+                    help="fit all attention layers >= split even on hybrid models (default: global layers only)")
+    ap.add_argument("--trust-remote-code", action="store_true", help="pass trust_remote_code=True to transformers")
     ap.add_argument("--doc-len", type=int, default=12288, help="tokens per calibration document (long texts are chunked)")
     ap.add_argument("--min-len", type=int, default=1024)
     ap.add_argument("--max-docs", type=int, default=72)
@@ -363,20 +436,24 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=getattr(torch, args.dtype)).to(args.device).eval()
-    arch = inspect_arch(model)
+    tok = AutoTokenizer.from_pretrained(args.model, trust_remote_code=args.trust_remote_code)
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, dtype=getattr(torch, args.dtype), trust_remote_code=args.trust_remote_code
+    ).to(args.device).eval()
+    arch = inspect_arch(model, split=args.split, all_layers=args.all_layers)
     if not 0 < args.split < arch.n_layers:
         raise SystemExit(f"--split must be in [1, {arch.n_layers - 1}]")
+    target_layers = [l for l in (range(arch.n_layers) if args.all_layers else arch.global_layers) if l >= args.split]
     lam = args.lam if args.lam is not None else (0.01 if arch.has_qk_norm else 0.03)
 
     docs = build_docs(tok, iter_texts(args.calib, args.text_key), args.doc_len, args.min_len, args.max_docs)
     if not docs:
         raise SystemExit("no calibration documents found (check --calib / --min-len)")
     n_tok = sum(len(d) for d in docs)
-    print(f"[fit] {len(docs)} docs, {n_tok:,} tokens; layers {args.split}..{arch.n_layers - 1}; lam={lam}", flush=True)
+    kind = "hybrid (global layers only)" if (arch.is_hybrid and not args.all_layers) else "dense"
+    print(f"[fit] {kind}: {len(docs)} docs, {n_tok:,} tokens; target layers={target_layers}; lam={lam}", flush=True)
 
-    stats = collect(model, arch, docs, args.split, args.k_target, args.acc_device)
+    stats = collect(model, arch, docs, args.split, args.k_target, args.acc_device, target_layers=target_layers)
     del model
     t0 = time.time()
     fits = solve(stats, arch, lam, args.rank, vscale=not args.no_vscale)
@@ -384,10 +461,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
 
     mode = "raw" if not arch.has_qk_norm else ("prekn" if args.k_target == "pre" else "postkn")
     meta = dict(
-        format=FORMAT, base_model=args.model, split_layer=args.split, layers=sorted(fits), mode=mode,
-        ridge_lambda=lam, rank=args.rank, vscale=not args.no_vscale, nobos=True,
-        n_docs=len(docs), n_tokens=n_tok, n_rows=int(stats.n), hidden_size=arch.hidden,
-        n_kv_heads=arch.n_kv, head_dim=arch.head_dim,
+        format=FORMAT, base_model=args.model, split_layer=args.split, layers=sorted(fits),
+        is_hybrid=arch.is_hybrid, mode=mode, ridge_lambda=lam, rank=args.rank,
+        vscale=not args.no_vscale, nobos=True, n_docs=len(docs), n_tokens=n_tok,
+        n_rows=int(stats.n), hidden_size=arch.hidden, n_kv_heads=arch.n_kv, head_dim=arch.head_dim,
         note="fill position 0 with a single-token exact forward (f1); apply the model's own k_norm (if any) and RoPE to the predicted keys",
     )
     out = Path(args.out)

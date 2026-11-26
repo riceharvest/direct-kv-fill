@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "direct-kv-fill"
-version = "0.1.0"
-description = "Closed-form Direct-KV fitter and full reproducibility bundle for the Direct KV Fill paper."
+version = "0.2.0"
+description = "Closed-form Direct-KV fitter, dense inference runner, and full reproducibility bundle for the Direct KV Fill paper."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -16,6 +16,7 @@ figures = ["matplotlib"]
 
 [project.scripts]
 direct-kv-fit = "direct_kv_fill.fit:main"
+direct-kv-run = "direct_kv_fill.runner:main"
 
 [tool.setuptools.packages.find]
 include = ["direct_kv_fill*"]
