@@ -14,6 +14,7 @@ from pathlib import Path
 import torch
 from transformers import LlamaConfig, LlamaForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
+from direct_kv_fill import build_structured_calib_docs, generate_structured_calib_texts
 from direct_kv_fill.fit import (
     Arch,
     RidgeStats,
@@ -230,8 +231,62 @@ def test_hybrid_global_layer_fitting():
     print("[PASS] test_hybrid_global_layer_fitting (SWA+global=[3, 5] & conv+operator_norm=[4])")
 
 
+def test_structured_calib_incremental_and_set_adapter():
+    # 1. Disjoint synthetic structured calibration texts & tokenization
+    texts = generate_structured_calib_texts(n_docs=4, seed=900000)
+    assert len(texts) == 4 and all(len(t) >= 3500 for t in texts)
+    # Verify disjointness from adversarial eval tokens (no REC-, vault-, TX, checksum, pin=)
+    joined = "\n".join(texts)
+    for forbidden in ("REC-", "vault-", "TX0", '"checksum"', "pin="):
+        assert forbidden not in joined, f"structured calib leaked eval pattern: {forbidden}"
+
+    class DummyTok:
+        bos_token_id = 1
+        def encode(self, s, add_special_tokens=False):
+            return [2 + (ord(c) % 250) for c in s]
+
+    sdocs = build_structured_calib_docs(DummyTok(), n_docs=4, doc_len=64, seed=900000)
+    assert len(sdocs) == 4 and all(len(d) == 64 and d[0] == 1 for d in sdocs)
+
+    # 2. Incremental collect(..., stats=st) must match single-call collect(all_docs) bit-for-bit
+    cfg = Qwen3Config(
+        vocab_size=256, hidden_size=64, intermediate_size=128,
+        num_hidden_layers=4, num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+    )
+    model = Qwen3ForCausalLM(cfg).eval()
+    arch = inspect_arch(model, split=2)
+    docs_a = [torch.randint(1, 256, (32,)).tolist() for _ in range(2)]
+    docs_b = [torch.randint(1, 256, (32,)).tolist() for _ in range(2)]
+
+    st_all = collect(model, arch, docs_a + docs_b, split=2, k_target="pre", acc_device="cpu")
+    st_inc = collect(model, arch, docs_a, split=2, k_target="pre", acc_device="cpu")
+    st_inc = collect(model, arch, docs_b, split=2, k_target="pre", acc_device="cpu", stats=st_inc)
+    assert st_inc.n == st_all.n
+    fits_all = solve(st_all, arch, lam=0.01, rank=None, vscale=True)
+    fits_inc = solve(st_inc, arch, lam=0.01, rank=None, vscale=True)
+    for l in [2, 3]:
+        assert torch.equal(fits_all[l].W, fits_inc[l].W)
+        assert torch.equal(fits_all[l].b, fits_inc[l].b)
+
+    # 3. DirectKVRunner.set_adapter() in-memory parity with load_adapter()
+    raw_maps = {l: {"W": f.W, "b": f.b} for l, f in fits_inc.items()}
+    meta = dict(format="direct_kv_fill_v1", split_layer=2, mode="prekn")
+    runner = DirectKVRunner(model)
+    runner.set_adapter(raw_maps, meta)
+    ids = torch.randint(1, 256, (1, 40))
+    lg_mem = runner.forward_logits(ids, tail_tokens=12)
+    with tempfile.TemporaryDirectory() as td:
+        ap = Path(td) / "inc.safetensors"
+        save_adapter(ap, fits_inc, meta)
+        runner.load_adapter(str(ap))
+        lg_disk = runner.forward_logits(ids, tail_tokens=12)
+    assert torch.equal(lg_mem, lg_disk)
+    print("[PASS] test_structured_calib_incremental_and_set_adapter")
+
+
 if __name__ == "__main__":
     test_solver_exact_parity()
     test_llama_and_qwen3_e2e()
     test_hybrid_global_layer_fitting()
+    test_structured_calib_incremental_and_set_adapter()
     print("ALL TESTS PASSED")

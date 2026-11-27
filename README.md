@@ -61,6 +61,7 @@ What the fit does, with the paper's names:
 | vscale (default on, `--no-vscale` to disable) | per layer and KV head, V is scaled by uncentered `sqrt(sum target^2 / sum fitted^2)` over calibration tokens (unclamped) and folded into `W` and `b` |
 | `--lam` | relative ridge; default 0.03, or 0.01 on QK-norm models |
 | `--rank r` | data-optimal reduced-rank ridge (RRR-SVD): top-`r` eigenvectors of `W Cxx W^T`, stored as two thin factors |
+| `--add-structured-calib N` | append `N` disjoint synthetic structured docs (JSON, hex/base64, CSV, YAML) to improve structured-OOD robustness |
 
 Statistics are accumulated in FP64 (FP32 products, shifted sums) and solved by symmetric eigendecomposition. Calibration cost is one forward pass per document.
 
@@ -100,12 +101,14 @@ All six figures are built from these files only; no GPU or model weights are nee
 ## Layout
 
 ```
-direct_kv_fill/fit.py      standalone closed-form fitter (CLI: direct-kv-fit)
-direct_kv_fill/runner.py   HF dense-model prefill-skipping runner (CLI: direct-kv-run)
-tests/test_fit_and_run.py  solver parity, oracle-KV runner parity, hybrid & RRR-SVD tests
-scripts/                   build_numbers.py, make_figures.py, make_fig5_inkling.py, make_fig6_aion.py
-data_release/              raw result JSONs, logs, verified_numbers.json
-paper/                     main.tex, refs.bib, main.pdf, figs/
+direct_kv_fill/fit.py              standalone closed-form fitter (CLI: direct-kv-fit)
+direct_kv_fill/runner.py           HF dense-model prefill-skipping runner (CLI: direct-kv-run)
+direct_kv_fill/structured_calib.py synthetic disjoint structured calibration generator
+notebooks/                         self-contained Colab CUDA verification notebook
+tests/test_fit_and_run.py          solver parity, oracle-KV runner parity, hybrid & RRR-SVD tests
+scripts/                           build_numbers.py, make_figures.py, make_fig5_inkling.py, make_fig6_aion.py
+data_release/                      raw result JSONs, logs, verified_numbers.json
+paper/                             main.tex, refs.bib, main.pdf, figs/
 ```
 
 ## Citation

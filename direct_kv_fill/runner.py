@@ -102,6 +102,10 @@ class DirectKVRunner:
 
     def load_adapter(self, adapter_path: str) -> None:
         raw_maps, meta = load_adapter(adapter_path)
+        self.set_adapter(raw_maps, meta)
+
+    def set_adapter(self, raw_maps: Dict[int, dict], meta: dict) -> None:
+        """Load an in-memory adapter map dict + metadata (avoids disk round-trips in sweeps)."""
         split = int(meta["split_layer"])
         expected = list(range(split, self.arch.n_layers))
         missing = [l for l in expected if l not in raw_maps]
@@ -174,8 +178,9 @@ class DirectKVRunner:
                 h = h[0]
 
         # 3. Fill prefix KV [0 .. P-1] for skipped layers s .. L-1
-        h_tail = h[:, prefix_len:, :]
+        h_tail = h[:, prefix_len:, :].contiguous()
         if oracle_prefix_kv is not None:
+            del h
             for l in range(s, self.arch.n_layers):
                 k_pre, v_pre = oracle_prefix_kv[l]
                 cache.update(k_pre.to(self.device, self.dtype), v_pre.to(self.device, self.dtype), l)
@@ -183,23 +188,33 @@ class DirectKVRunner:
             assert self.maps is not None
             kv_dim = self.arch.kv_dim
             n_kv, hd = self.arch.n_kv, self.arch.head_dim
-            if prefix_len > 1:
-                u_s = unit_rms(h[0, 1:prefix_len], self.arch.eps)
-                cos_p = cos_all[:, 1:prefix_len, :]
-                sin_p = sin_all[:, 1:prefix_len, :]
+            u_s = unit_rms(h[0, 1:prefix_len], self.arch.eps) if prefix_len > 1 else None
+            del h
+            cos_p = cos_all[:, 1:prefix_len, :] if prefix_len > 1 else None
+            sin_p = sin_all[:, 1:prefix_len, :] if prefix_len > 1 else None
+            kv_chunk = 8192
             for l in range(s, self.arch.n_layers):
                 k0, v0 = _cache_kv(f1_cache, l)
                 if prefix_len == 1:
                     cache.update(k0, v0, l)
                     continue
-                kv = predict_kv(self.maps[l], u_s)
+                if u_s.shape[0] <= kv_chunk:
+                    kv = predict_kv(self.maps[l], u_s)
+                else:
+                    kv = torch.cat(
+                        [predict_kv(self.maps[l], u_s[c : c + kv_chunk]) for c in range(0, u_s.shape[0], kv_chunk)],
+                        dim=0,
+                    )
                 k_pred = kv[:, :kv_dim].view(1, prefix_len - 1, n_kv, hd).to(self.dtype)
                 v_pred = kv[:, kv_dim:].view(1, prefix_len - 1, n_kv, hd).to(self.dtype)
+                del kv
                 if self.arch.has_qk_norm and self.mode == "prekn":
                     k_pred = self.arch.layers[l].self_attn.k_norm(k_pred)
                 k_pred = _apply_rope_k(k_pred.transpose(1, 2), cos_p, sin_p)
                 v_pred = v_pred.transpose(1, 2).contiguous()
                 cache.update(torch.cat((k0, k_pred), dim=2), torch.cat((v0, v_pred), dim=2), l)
+            del u_s, cos_p, sin_p
+        del f1_cache
 
         # 4. Exact upper layers s .. L-1 on prompt tail [P .. N-1]
         pos_tail = pos_all[:, prefix_len:]

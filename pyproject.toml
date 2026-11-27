@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "direct-kv-fill"
-version = "0.2.0"
+version = "0.2.1"
 description = "Closed-form Direct-KV fitter, dense inference runner, and full reproducibility bundle for the Direct KV Fill paper."
 readme = "README.md"
 requires-python = ">=3.10"

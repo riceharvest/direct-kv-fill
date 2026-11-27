@@ -339,12 +339,14 @@ def collect(
     k_target: str,
     acc_device: str,
     target_layers: Optional[Sequence[int]] = None,
+    stats: Optional[RidgeStats] = None,
 ) -> RidgeStats:
     if target_layers is None:
         target_layers = [l for l in arch.global_layers if l >= split]
     target_set = set(target_layers)
     hook_layers = sorted(target_set | {split})
-    stats = RidgeStats(list(target_layers), arch.hidden, arch.out_dim, acc_device)
+    if stats is None:
+        stats = RidgeStats(list(target_layers), arch.hidden, arch.out_dim, acc_device)
     dev = next(model.parameters()).device
     handles = []
 
@@ -428,6 +430,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     ap.add_argument("--doc-len", type=int, default=12288, help="tokens per calibration document (long texts are chunked)")
     ap.add_argument("--min-len", type=int, default=1024)
     ap.add_argument("--max-docs", type=int, default=72)
+    ap.add_argument("--add-structured-calib", type=int, default=0,
+                    help="append N synthetic structured docs (JSON/CSV/hex/YAML) for OOD covariance coverage")
     ap.add_argument("--text-key", default="text")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
@@ -447,6 +451,9 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     lam = args.lam if args.lam is not None else (0.01 if arch.has_qk_norm else 0.03)
 
     docs = build_docs(tok, iter_texts(args.calib, args.text_key), args.doc_len, args.min_len, args.max_docs)
+    if args.add_structured_calib > 0:
+        from .structured_calib import build_structured_calib_docs
+        docs.extend(build_structured_calib_docs(tok, n_docs=args.add_structured_calib, doc_len=args.doc_len))
     if not docs:
         raise SystemExit("no calibration documents found (check --calib / --min-len)")
     n_tok = sum(len(d) for d in docs)
