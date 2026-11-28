@@ -1,6 +1,6 @@
 # direct-kv-fill
 
-Code and data for **Direct KV Fill: Mid-Depth KV Prediction, Normalization Geometry, and Hybrid Prefill Skipping Across Six Open LLMs** (Dario Albers, 2026).
+Code and data for **Closed-Form Prefill Skipping Across Six Open LLMs: Direct KV Prediction, Normalization Geometry, and Architecture-Aware Hybrids** (Dario Albers, 2026).
 
 Prefix tokens stop at a split layer `s`. One closed-form ridge map per skipped layer predicts that layer's pre-RoPE keys and values from the split state. The prompt tail and all decoding run every layer exactly.
 
@@ -60,7 +60,7 @@ What the fit does, with the paper's names:
 | `--k-target pre` (default) | QK-norm models: regress the key before `k_norm` (`prekn`); `post` gives the ablation |
 | vscale (default on, `--no-vscale` to disable) | per layer and KV head, V is scaled by uncentered `sqrt(sum target^2 / sum fitted^2)` over calibration tokens (unclamped) and folded into `W` and `b` |
 | `--lam` | relative ridge; default 0.03, or 0.01 on QK-norm models |
-| `--rank r` | data-optimal reduced-rank ridge (RRR-SVD): top-`r` eigenvectors of `W Cxx W^T`, stored as two thin factors |
+| `--rank r` | covariance-weighted reduced-rank truncation (RRR-SVD): top-`r` eigenvectors of `W S_cal W^T` (`m x m` eigendecomposition after solving `W`), stored as two thin factors |
 | `--add-structured-calib N` | append `N` disjoint synthetic structured docs (JSON, hex/base64, CSV, YAML) to improve structured-OOD robustness |
 
 Statistics are accumulated in FP64 (FP32 products, shifted sums) and solved by symmetric eigendecomposition. Calibration cost is one forward pass per document.
@@ -91,12 +91,12 @@ End-to-end validation on real **`Qwen/Qwen3-8B` (`s=13`, Intel Arc Pro B70, BF16
 ```bash
 pip install numpy matplotlib
 make numbers     # data_release/results_*.json -> data_release/verified_numbers.json
-make figures     # -> paper/figs/fig1..fig6 (.pdf and .png)
+make figures     # -> paper/figs/fig1..fig7 (.pdf and .png)
 ```
 
 `verified_numbers.json` compiles every number quoted in the paper, with bootstrap intervals recomputed from the per-document values, plus a `sources` manifest mapping each section to its raw file. `data_release/README.txt` describes the files: per-experiment JSONs for all six models, per-item RULER outcomes, and the run logs for Inkling-2-Mini and Aion-2.3B.
 
-All six figures are built from these files only; no GPU or model weights are needed. `make paper` rebuilds the PDF from `paper/main.tex`.
+All seven figures are built from these files only; no GPU or model weights are needed. `make paper` rebuilds the PDF from `paper/main.tex`.
 
 ## Layout
 
@@ -115,7 +115,7 @@ paper/                             main.tex, refs.bib, main.pdf, figs/
 
 ```bibtex
 @misc{albers2026directkv,
-  title  = {Direct KV Fill: Mid-Depth KV Prediction, Normalization Geometry, and Hybrid Prefill Skipping Across Six Open LLMs},
+  title  = {Closed-Form Prefill Skipping Across Six Open LLMs: Direct KV Prediction, Normalization Geometry, and Architecture-Aware Hybrids},
   author = {Dario Albers},
   year   = {2026}
 }

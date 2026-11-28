@@ -416,10 +416,25 @@ def main():
         ("colab_llama_fixes", "colab_llama_fixes.json"),
         ("colab_qwen25_fixes", "colab_qwen25_fixes.json"),
         ("colab_inkling_adv", "colab_inkling_adv.json"),
+        ("colab_review_l4_results", "colab_review_l4_results.json"),
     ]:
         val = load_dr(fname)
         if val is not None:
             out[key] = val
+
+    # Strictly disjoint 24-doc Inkling complement (excluding the 6-doc dev slice)
+    if ink_ci is not None and "per_doc_30" in ink_ci:
+        dev_ids = {r["doc_id"] for r in ink_ci["per_doc_30"] if r["doc_id"].endswith("_00")}
+        held24 = [r for r in ink_ci["per_doc_30"] if r["doc_id"] not in dev_ids]
+        if len(held24) == 24:
+            drop_k = sum(r["arms"]["drop_prefix"]["k2k"] * r["arms"]["drop_prefix"]["n_key"] for r in held24) / sum(r["arms"]["drop_prefix"]["n_key"] for r in held24)
+            n_key24 = sum(r["arms"]["drop_prefix"]["n_key"] for r in held24)
+            out["inkling_held24_disjoint"] = {"n_docs": 24, "n_key_toks": int(n_key24), "arms": {}}
+            for arm in ink_ci["per_doc_30"][0]["arms"]:
+                kl_m = float(np.mean([r["arms"][arm]["kl_all"] for r in held24]))
+                k2k_m = float(sum(r["arms"][arm]["k2k"] * r["arms"][arm]["n_key"] for r in held24) / n_key24)
+                kr = 100.0 * (1.0 - k2k_m / drop_k) if drop_k > 0 else 0.0
+                out["inkling_held24_disjoint"]["arms"][arm] = dict(kl_all=round(kl_m, 5), k2k=round(k2k_m, 4), key_rec_pct=round(kr, 2))
 
     out["sources"] = {
         "llama_s12_32k": "results_stage_a_s12.json",
@@ -478,6 +493,8 @@ def main():
         "colab_llama_fixes": "colab_llama_fixes.json",
         "colab_qwen25_fixes": "colab_qwen25_fixes.json",
         "colab_inkling_adv": "colab_inkling_adv.json",
+        "colab_review_l4_results": "colab_review_l4_results.json",
+        "inkling_held24_disjoint": "full30_bootstrap_ci.json (24 docs excluding 6-doc dev slice)",
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1,12 +1,7 @@
-"""Figure 7: Theoretical validation (Prop. 3 Mahalanobis leverage) and Adversarial Stress Fixes (Props. 2 & 4).
+"""Figure 7: Non-circular Prop. 3 per-token correlation & Decoupled Fresh-Seed Adversarial Fixes.
 
-100% data-driven from verified Colab + B70 JSONs:
-  - colab_qwen3_fixes.json
-  - colab_llama_fixes.json
-  - colab_qwen25_fixes.json
-  - colab_aion_autohalo.json
-  - colab_lfm3_fixes.json
-  - colab_inkling_adv.json (optional if present)
+100% data-driven from verified NVIDIA L4 CUDA BF16 results:
+  - colab_review_l4_results.json
 """
 import json
 from pathlib import Path
@@ -20,16 +15,16 @@ R = Path(__file__).resolve().parent.parent
 FIG_DIR = R / "paper" / "figs"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
-INK     = "#1E293B"
-MUTED   = "#64748B"
-SPINE   = "#CBD5E1"
-GRID    = "#E2E8F0"
+INK      = "#1E293B"
+MUTED    = "#64748B"
+SPINE    = "#CBD5E1"
+GRID     = "#E2E8F0"
 C_INDIGO = "#2C5AA0"
 C_TEAL   = "#0F766E"
 C_CORAL  = "#D95F43"
 C_AMBER  = "#D97706"
 C_PLUM   = "#7C3AED"
-C_STONE  = "#94A3B8"
+C_SLATE  = "#475569"
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -41,12 +36,12 @@ plt.rcParams.update({
     "ytick.color": MUTED,
     "axes.edgecolor": SPINE,
     "axes.linewidth": 0.85,
-    "font.size": 8.8,
-    "axes.titlesize": 10.2,
-    "axes.labelsize": 8.8,
-    "xtick.labelsize": 8.0,
-    "ytick.labelsize": 8.0,
-    "legend.fontsize": 7.8,
+    "font.size": 8.6,
+    "axes.titlesize": 10.0,
+    "axes.labelsize": 8.6,
+    "xtick.labelsize": 7.9,
+    "ytick.labelsize": 7.9,
+    "legend.fontsize": 7.5,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "figure.facecolor": "white",
@@ -58,124 +53,126 @@ plt.rcParams.update({
 
 
 def load_j(name):
-    p = R / "data_release" / name
-    if not p.exists():
-        p = R / name
-    return json.loads(p.read_text()) if p.exists() else None
+    for base in (R / "data_release", R / "paper" / "data_release", R):
+        p = base / name
+        if p.exists():
+            return json.loads(p.read_text())
+    return None
 
 
 def make_fig7():
-    q3 = load_j("colab_qwen3_fixes.json")
-    ll = load_j("colab_llama_fixes.json")
-    q25 = load_j("colab_qwen25_fixes.json")
-    aion = load_j("colab_aion_autohalo.json")
-    assert q3 and ll and q25 and aion
+    rev = load_j("colab_review_l4_results.json")
+    assert rev is not None, "Missing colab_review_l4_results.json"
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.15), gridspec_kw={"width_ratios": [1.05, 1.18]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.35), gridspec_kw={"width_ratios": [1.0, 1.25]})
 
-    # === Panel (a): Prop. 3 Mahalanobis Leverage & Relative Key MSE Collapse ===
-    # Show % change in Mahalanobis leverage AND % change in key relative MSE when adding +12 disjoint structured docs
-    entries = [
-        ("Qwen3-8B\n(s=18)",    q3["mahalanobis_theory"]["s18_L27"]),
-        ("Llama-3.1-8B\n(s=16)", ll["mahalanobis_theory"]["s16_L24"]),
-        ("Qwen2.5-7B\n(s=14)",   q25["mahalanobis_theory"]["s14_L21"]),
+    # === Panel (a): Non-circular Prop. 3 per-token Spearman rho (n=49,140 tokens/model) ===
+    p3_models = [
+        ("Qwen3-8B\n(s=18, L27)",    rev["part3_qwen3"]["prop3_corr"]["s18_L27"]),
+        ("Llama-3.1-8B\n(s=16, L24)", rev["part4_llama"]["prop3_corr"]["s16_L24"]),
+        ("Qwen2.5-7B\n(s=14, L21)",   rev["part2_qwen25"]["prop3_corr"]["s14_L21"]),
     ]
-    labels = [e[0] for e in entries]
-    x = np.arange(len(labels))
-    w = 0.19
+    labels_a = [m[0] for m in p3_models]
+    x = np.arange(len(labels_a))
+    w = 0.155
 
-    # Relative key MSE reduction (%) on json_kv, hex_b64, multilingual, natural
-    def pct_delta(d, dom, key_nat, key_both):
-        a, b = d[dom][key_nat], d[dom][key_both]
-        return 100.0 * (b - a) / a
+    dom_specs = [
+        ("Pooled (49K)",   lambda d: d["pooled"]["spearman_rho"],                   C_SLATE),
+        ("Natural",        lambda d: d["per_domain"]["natural"]["spearman_rho"],     C_INDIGO),
+        ("Multilingual",   lambda d: d["per_domain"]["multilingual"]["spearman_rho"], C_TEAL),
+        ("JSON KV",        lambda d: d["per_domain"]["json_kv"]["spearman_rho"],     C_PLUM),
+        ("Hex / B64",      lambda d: d["per_domain"]["hex_b64"]["spearman_rho"],     C_AMBER),
+    ]
+    offsets = np.linspace(-2 * w, 2 * w, len(dom_specs))
+    for off, (lbl, fn, col) in zip(offsets, dom_specs):
+        vals = [fn(m[1]) for m in p3_models]
+        bars = ax1.bar(x + off, vals, w, color=col, alpha=0.90, label=lbl, zorder=3)
+        for bar, v in zip(bars, vals):
+            ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.014, f".{int(round(v*100)):02d}",
+                     ha="center", va="bottom", fontsize=6.4, color=INK, fontweight="bold")
 
-    json_lev = [pct_delta(e[1], "json_kv", "mahal_leverage_nat", "mahal_leverage_nat_struct") for e in entries]
-    hex_lev  = [pct_delta(e[1], "hex_b64", "mahal_leverage_nat", "mahal_leverage_nat_struct") for e in entries]
-    json_mse = [pct_delta(e[1], "json_kv", "key_rel_mse_nat", "key_rel_mse_nat_struct") for e in entries]
-    hex_mse  = [pct_delta(e[1], "hex_b64", "key_rel_mse_nat", "key_rel_mse_nat_struct") for e in entries]
-
-    b1 = ax1.bar(x - 1.5*w, json_lev, w, color=C_INDIGO, alpha=0.88, label="JSON leverage $\\Delta L_\\lambda$")
-    b2 = ax1.bar(x - 0.5*w, json_mse, w, color=C_TEAL,   alpha=0.88, label="JSON key MSE $\\Delta$")
-    b3 = ax1.bar(x + 0.5*w, hex_lev,  w, color=C_PLUM,   alpha=0.88, label="Hex/B64 leverage $\\Delta L_\\lambda$")
-    b4 = ax1.bar(x + 1.5*w, hex_mse,  w, color=C_AMBER,  alpha=0.88, label="Hex/B64 key MSE $\\Delta$")
-
-    ax1.axhline(0, color=INK, lw=0.8)
     ax1.yaxis.grid(True, color=GRID, lw=0.7, zorder=0)
     ax1.set_axisbelow(True)
     ax1.set_xticks(x)
-    ax1.set_xticklabels(labels, color=INK, fontsize=8.3)
-    ax1.set_ylabel("Change from +12 disjoint structured docs (%)", fontsize=8.6)
-    ax1.set_ylim(-68, 18)
-    ax1.set_title("a   Prop. 3: OOD leverage & key MSE collapse", loc="left", fontweight="bold", pad=16)
-    ax1.text(0.0, 1.03, "Held-out 16K natural KL: Qwen3 −0.0004, Qwen2.5 −0.00002, Llama +0.00003",
-             transform=ax1.transAxes, fontsize=7.5, color=MUTED)
+    ax1.set_xticklabels(labels_a, color=INK, fontsize=8.2)
+    ax1.set_ylabel("Per-token Spearman $\\rho\\,(L_\\lambda(\\tilde{u}),\\ \\mathrm{rel.\\ key\\ MSE})$", fontsize=8.4)
+    ax1.set_ylim(0, 0.70)
+    ax1.set_title("a   Prop. 3: non-circular leverage-vs.-error correlation", loc="left", fontweight="bold", pad=16)
+    ax1.text(0.0, 1.03, "Natural-calibrated maps tested on 49,140 tokens/model (12,285/domain); all $\\rho > 0$",
+             transform=ax1.transAxes, fontsize=7.3, color=MUTED)
+    ax1.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.50, -0.15),
+               handlelength=1.0, columnspacing=0.9)
 
-    for bars in (b1, b2, b3, b4):
-        for bar in bars:
-            h = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width() / 2, h - 1.5, f"{h:.0f}%",
-                     ha="center", va="top", fontsize=6.8, color=INK, fontweight="bold")
+    # === Panel (b): Decoupled fresh-seed larger-N adversarial fixes with Wilson 95% CIs ===
+    q3_adv = rev["part3_qwen3"]["adv_fresh_16k"]
+    ll_adv = rev["part4_llama"]["adv_fresh_16k"]
+    q25_adv = rev["part2_qwen25"]["adv_fresh_16k"]
 
-    ax1.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.01), handlelength=1.2, columnspacing=1.0)
+    def get_metric(adv, arm, cat):
+        if cat in ("json_kv", "hex_b64"):
+            d = adv[arm]["ood"][cat]
+            return d["acc"], d["wilson_95"]
+        elif cat == "near_collision":
+            d = adv[arm]["near_collision"]
+            return d["acc"], d["wilson_95"]
+        else:
+            d = adv[arm]["state_overwrite"]
+            return d["correct_new"], d["wilson_95"]
 
-    # === Panel (b): Adversarial Breaks -> Verified Fixes (Before vs After %) ===
-    # 6 key stress scenarios comparing Broken baseline vs Fixed (50% depth + struct / auto_halo)
-    scenarios = [
-        "Qwen3\nJSON OOD",
-        "Qwen3\nNear-Coll.",
-        "Llama\nNear-Coll.",
-        "Llama\nOverwrite",
-        "Qwen2.5\nNear-Coll.",
-        "Qwen2.5\n320t Dec.",
-        "Aion s=17\nShort-Tail*",
-    ]
-    before = [
-        q3["ood_shift"]["json_kv"]["s13_nat_lam0.01"]["acc"],            # 0.0
-        q3["near_collision"]["s13_nat_lam0.01"]["acc"],                  # 40.0
-        ll["near_collision"]["s12_nat_lam0.03"]["acc"],                  # 80.0
-        ll["state_overwrite"]["s12_nat_lam0.03"]["correct_new"],         # 0.0
-        q25["near_collision"]["s10_nat_lam0.03"]["acc"],                 # 10.0
-        q25["long_decode_greedy"]["s10_nat_lam0.03"]["total_code_recall"], # 2.5
-        aion["summary"]["t256_off512"]["s17_h0"],                        # 40.0
-    ]
-    after = [
-        q3["ood_shift"]["json_kv"]["s18_nat+struct_lam0.01"]["acc"],     # 100.0
-        q3["near_collision"]["s18_nat+struct_lam0.01"]["acc"],           # 100.0
-        ll["near_collision"]["s12_nat+struct_lam0.03"]["acc"],           # 100.0 (fixed even at s=12!)
-        ll["state_overwrite"]["s16_nat+struct_lam0.03"]["correct_new"],  # 100.0
-        q25["near_collision"]["s14_nat+struct_lam0.03"]["acc"],          # 100.0
-        q25["long_decode_greedy"]["s14_nat+struct_lam0.03"]["total_code_recall"], # 87.5
-        aion["summary"]["t256_off512"]["s17_autohalo"],                  # 100.0
+    tasks = [
+        ("Qwen3\nNear-Coll. (25)",  q3_adv,  "s13", "s18", "near_collision"),
+        ("Qwen3\nHex OOD (15)",     q3_adv,  "s13", "s18", "hex_b64"),
+        ("Qwen3\nJSON OOD (15)",    q3_adv,  "s13", "s18", "json_kv"),
+        ("Llama\nHex OOD (15)",     ll_adv,  "s12", "s16", "hex_b64"),
+        ("Llama\nJSON OOD (15)",    ll_adv,  "s12", "s16", "json_kv"),
+        ("Qwen2.5\nNear-Coll. (25)", q25_adv, "s10", "s14", "near_collision"),
+        ("Qwen2.5\nHex OOD (15)",   q25_adv, "s10", "s14", "hex_b64"),
     ]
 
-    y = np.arange(len(scenarios))
-    h_bar = 0.34
-    ax2.barh(y + h_bar/2, before, h_bar, color=C_CORAL, alpha=0.82, label="Before fix (shallow nat-only / h0)")
-    ax2.barh(y - h_bar/2, after,  h_bar, color=C_TEAL,  alpha=0.92, label="After fix (50% depth + struct / auto_halo)")
+    arm_specs = [
+        ("Shallow nat",      lambda s_lo, s_hi: f"{s_lo}_nat",  C_CORAL),
+        ("Shallow +str",     lambda s_lo, s_hi: f"{s_lo}_+str", C_AMBER),
+        ("50% depth nat",    lambda s_lo, s_hi: f"{s_hi}_nat",  C_INDIGO),
+        ("50% depth +str",   lambda s_lo, s_hi: f"{s_hi}_+str", C_TEAL),
+    ]
+
+    y = np.arange(len(tasks))
+    hb = 0.19
+    y_offs = np.linspace(-1.5 * hb, 1.5 * hb, 4)
+
+    for y_off, (lbl, arm_fn, col) in zip(y_offs, arm_specs):
+        vals, err_lo, err_hi = [], [], []
+        for _, adv, s_lo, s_hi, cat in tasks:
+            v, (lo, hi) = get_metric(adv, arm_fn(s_lo, s_hi), cat)
+            vals.append(v)
+            err_lo.append(max(0.0, v - lo))
+            err_hi.append(max(0.0, hi - v))
+        ax2.barh(y + y_off, vals, hb, color=col, alpha=0.90, label=lbl, zorder=3)
+        ax2.errorbar(vals, y + y_off, xerr=[err_lo, err_hi], fmt="none",
+                     ecolor=INK, elinewidth=0.75, capsize=1.5, alpha=0.65, zorder=4)
+
     ax2.xaxis.grid(True, color=GRID, lw=0.7, zorder=0)
     ax2.set_axisbelow(True)
     ax2.set_yticks(y)
-    ax2.set_yticklabels(scenarios, color=INK, fontsize=7.9)
+    ax2.set_yticklabels([t[0] for t in tasks], color=INK, fontsize=7.6)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 114)
-    ax2.set_xlabel("Adversarial task accuracy / code recall (%)", fontsize=8.6)
-    ax2.set_title("b   Adversarial stress breaks vs. verified fixes", loc="left", fontweight="bold", pad=16)
-    ax2.text(0.0, 1.03, "*Aion worst short-tail cell (t256, P−512): auto_halo=1792 hits 100% on 20/20 cells at 1.55× TTFT",
-             transform=ax2.transAxes, fontsize=7.3, color=MUTED)
+    ax2.set_xlim(0, 108)
+    ax2.set_xlabel("Fresh-seed 16K exact-match accuracy (%, Wilson 95% CI)", fontsize=8.4)
+    ax2.set_title("b   Decoupled +str vs. 50%-depth fixes (fixed default $\\lambda$)", loc="left", fontweight="bold", pad=16)
+    ax2.text(0.0, 1.03, "+str adds zero inference cost; 50% depth trades ~0.25-0.30x 32K TTFT for routing margin",
+             transform=ax2.transAxes, fontsize=7.2, color=MUTED)
+    ax2.legend(frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.48, -0.14),
+               handlelength=1.1, columnspacing=0.9)
 
-    for i, (b, a) in enumerate(zip(before, after)):
-        b_lbl = f"{b:.1f}%" if (b % 1 != 0) else f"{b:.0f}%"
-        a_lbl = f"{a:.1f}%" if (a % 1 != 0) else f"{a:.0f}%"
-        ax2.text(b + 1.5, i + h_bar/2, b_lbl, va="center", ha="left", fontsize=7.2, color=C_CORAL, fontweight="bold")
-        ax2.text(a + 1.5, i - h_bar/2, a_lbl, va="center", ha="left", fontsize=7.2, color=C_TEAL, fontweight="bold")
-
-    ax2.legend(frameon=False, ncol=1, loc="upper center", bbox_to_anchor=(0.48, -0.18), handlelength=1.4)
-
-    plt.tight_layout(w_pad=2.2)
-    fig.savefig(FIG_DIR / "fig7_theory_adversarial.pdf", facecolor="white")
-    fig.savefig(FIG_DIR / "fig7_theory_adversarial.png", dpi=240, facecolor="white")
+    plt.tight_layout(w_pad=2.0)
+    out_dir = Path(__file__).resolve().parent / "figs"
+    if not out_dir.exists():
+        out_dir = Path(__file__).resolve().parent.parent / "paper" / "figs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "fig7_theory_adversarial.pdf", facecolor="white")
+    fig.savefig(out_dir / "fig7_theory_adversarial.png", dpi=240, facecolor="white")
     plt.close(fig)
-    print("[fig] saved fig7_theory_adversarial.pdf & .png")
+    print(f"[fig] saved {out_dir / 'fig7_theory_adversarial.pdf'} & .png")
 
 
 if __name__ == "__main__":
