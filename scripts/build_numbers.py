@@ -1,6 +1,6 @@
 """Compile every single paper number & 95% bootstrap CI directly from raw result JSONs.
 
-Reads data_release/results_*.json and writes data_release/verified_numbers.json, and prints a clean human-readable audit
+Writes data_release/verified_numbers.json and prints a clean human-readable audit
 so zero paper numbers are ever transcribed by hand.
 """
 import json
@@ -9,13 +9,14 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-R = ROOT / "data_release"  # raw result JSONs live here
-OUT = R / "verified_numbers.json"
+R = Path(__file__).resolve().parent.parent
+OUT = R / "data_release" / "verified_numbers.json"
 
 
 def load(name):
-    p = R / name
+    p = R / "data_release" / name
+    if not p.exists():
+        p = R / name
     return json.load(open(p)) if p.exists() else None
 
 
@@ -301,7 +302,7 @@ def main():
         }
 
     # Additional 6-model & gap-fill results from data_release/
-    dr = R
+    dr = R / "data_release"
     def load_dr(name):
         p = dr / name
         return json.load(open(p)) if p.exists() else None
@@ -390,6 +391,36 @@ def main():
             ttft_32k=pkg_chk["ttft_32k"],
         )
 
+    # v3 adversarial stress, Inkling 64K, Aion HF parity, and Colab theory+fix verifications
+    aion_hf = load_dr("results_aion_hf_long_parity.json")
+    if aion_hf is not None:
+        out["aion_hf_long_parity"] = aion_hf
+    ink_64k = load_dr("results_inkling_64k_and_adv.json")
+    if ink_64k is not None:
+        out["inkling_64k_chunked"] = dict(
+            chunked_parity_8k=ink_64k["chunked_parity_8k"],
+            nll_64k={k: v for k, v in ink_64k["nll_64k"].items() if k != "per_doc"},
+            ruler_64k={k: v for k, v in ink_64k["ruler_64k"].items() if k != "records"},
+        )
+    adv_b70 = load_dr("results_adversarial_suite.json")
+    if adv_b70 is not None:
+        out["adversarial_b70_suite"] = {
+            m: {k: ({sk: sv for sk, sv in v.items() if sk != "records"} if isinstance(v, dict) else v)
+                for k, v in md.items()}
+            for m, md in adv_b70.get("models", {}).items()
+        }
+    for key, fname in [
+        ("colab_aion_autohalo", "colab_aion_autohalo.json"),
+        ("colab_lfm3_fixes", "colab_lfm3_fixes.json"),
+        ("colab_qwen3_fixes", "colab_qwen3_fixes.json"),
+        ("colab_llama_fixes", "colab_llama_fixes.json"),
+        ("colab_qwen25_fixes", "colab_qwen25_fixes.json"),
+        ("colab_inkling_adv", "colab_inkling_adv.json"),
+    ]:
+        val = load_dr(fname)
+        if val is not None:
+            out[key] = val
+
     out["sources"] = {
         "llama_s12_32k": "results_stage_a_s12.json",
         "llama_s12_64k": "results_stage_b_64k.json",
@@ -438,6 +469,15 @@ def main():
         "llama_64k_ruler_refit": "results_llama_64k_ruler_refit.json",
         "non_niah_ruler": "results_non_niah_ruler.json",
         "public_pkg_qwen3_check": "results_public_pkg_qwen3_check.json",
+        "aion_hf_long_parity": "results_aion_hf_long_parity.json",
+        "inkling_64k_chunked": "results_inkling_64k_and_adv.json",
+        "adversarial_b70_suite": "results_adversarial_suite.json",
+        "colab_aion_autohalo": "colab_aion_autohalo.json",
+        "colab_lfm3_fixes": "colab_lfm3_fixes.json",
+        "colab_qwen3_fixes": "colab_qwen3_fixes.json",
+        "colab_llama_fixes": "colab_llama_fixes.json",
+        "colab_qwen25_fixes": "colab_qwen25_fixes.json",
+        "colab_inkling_adv": "colab_inkling_adv.json",
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

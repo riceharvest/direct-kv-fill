@@ -7,11 +7,12 @@ all: numbers figures
 numbers:
 	$(PY) scripts/build_numbers.py
 
-# data_release/ -> paper/figs/fig1..fig6 (pdf + png)
+# data_release/ -> paper/figs/fig1..fig7 (pdf + png)
 figures: numbers
 	$(PY) scripts/make_figures.py
 	$(PY) scripts/make_fig5_inkling.py
 	$(PY) scripts/make_fig6_aion.py
+	$(PY) scripts/make_fig7_theory_adversarial.py
 
 test:
 	$(PY) tests/test_fit_and_run.py

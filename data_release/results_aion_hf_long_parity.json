@@ -1,0 +1,62 @@
+[
+  {
+    "id": "niah_multikey_1_8192_03",
+    "length": 8192,
+    "task": "niah_multikey_1",
+    "answers": [
+      "2338687"
+    ],
+    "logit_max_diff": 0.125,
+    "logit_mean_diff": 0.0187,
+    "top1_match": true,
+    "aion_engine_score": 0.0,
+    "hf_official_score": 0.0,
+    "aion_engine_pred": ": **4823498**.",
+    "hf_official_pred": ": **4823498**."
+  },
+  {
+    "id": "niah_multikey_1_16384_01",
+    "length": 16384,
+    "task": "niah_multikey_1",
+    "answers": [
+      "8707870"
+    ],
+    "logit_max_diff": 0.1299,
+    "logit_mean_diff": 0.02622,
+    "top1_match": true,
+    "aion_engine_score": 0.0,
+    "hf_official_score": 0.0,
+    "aion_engine_pred": ": **6770619**.",
+    "hf_official_pred": ": **6770619**."
+  },
+  {
+    "id": "niah_single_1_32768_00",
+    "length": 32768,
+    "task": "niah_single_1",
+    "answers": [
+      "2867825"
+    ],
+    "logit_max_diff": 0.2188,
+    "logit_mean_diff": 0.03152,
+    "top1_match": true,
+    "aion_engine_score": 0.0,
+    "hf_official_score": 0.0,
+    "aion_engine_pred": "**6**. \n\nThis number is implied in the context of the text, but it is not explicitly stated. The text mentions:  \n> \"The",
+    "hf_official_pred": "**6**. \n\nThis number is implied in the context of the text, but it is not explicitly stated. The text mentions:  \n> \"The"
+  },
+  {
+    "id": "niah_multikey_1_32768_02",
+    "length": 32768,
+    "task": "niah_multikey_1",
+    "answers": [
+      "8707870"
+    ],
+    "logit_max_diff": 0.1562,
+    "logit_mean_diff": 0.02306,
+    "top1_match": true,
+    "aion_engine_score": 0.0,
+    "hf_official_score": 0.0,
+    "aion_engine_pred": "**8707923**.",
+    "hf_official_pred": "**8707923**."
+  }
+]

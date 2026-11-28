@@ -1,0 +1,127 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "gpu": "NVIDIA L4",
+  "ood_shift": {
+    "json_kv": {
+      "exact": {
+        "kl_all": 0.0,
+        "acc": 66.7
+      },
+      "s15_shipped_inraw": {
+        "kl_all": 0.13126,
+        "acc": 66.7
+      },
+      "s15_inraw_nat_lam0.01": {
+        "kl_all": 0.12182,
+        "acc": 66.7
+      },
+      "s15_inraw_nat+struct_lam0.01": {
+        "kl_all": 0.11225,
+        "acc": 66.7
+      },
+      "s15_prekn_nat_lam0.01": {
+        "kl_all": 0.10471,
+        "acc": 66.7
+      },
+      "s15_prekn_nat+struct_lam0.01": {
+        "kl_all": 0.10413,
+        "acc": 66.7
+      },
+      "s15_prekn_nat+struct_lam0.001": {
+        "kl_all": 0.10319,
+        "acc": 66.7
+      }
+    },
+    "hex_b64": {
+      "exact": {
+        "kl_all": 0.0,
+        "acc": 100.0
+      },
+      "s15_shipped_inraw": {
+        "kl_all": 0.03021,
+        "acc": 100.0
+      },
+      "s15_inraw_nat_lam0.01": {
+        "kl_all": 0.02673,
+        "acc": 100.0
+      },
+      "s15_inraw_nat+struct_lam0.01": {
+        "kl_all": 0.02291,
+        "acc": 100.0
+      },
+      "s15_prekn_nat_lam0.01": {
+        "kl_all": 0.02618,
+        "acc": 100.0
+      },
+      "s15_prekn_nat+struct_lam0.01": {
+        "kl_all": 0.02358,
+        "acc": 100.0
+      },
+      "s15_prekn_nat+struct_lam0.001": {
+        "kl_all": 0.02358,
+        "acc": 100.0
+      }
+    },
+    "multilingual": {
+      "exact": {
+        "kl_all": 0.0,
+        "acc": 100.0
+      },
+      "s15_shipped_inraw": {
+        "kl_all": 0.04932,
+        "acc": 100.0
+      },
+      "s15_inraw_nat_lam0.01": {
+        "kl_all": 0.0541,
+        "acc": 100.0
+      },
+      "s15_inraw_nat+struct_lam0.01": {
+        "kl_all": 0.05231,
+        "acc": 100.0
+      },
+      "s15_prekn_nat_lam0.01": {
+        "kl_all": 0.05244,
+        "acc": 100.0
+      },
+      "s15_prekn_nat+struct_lam0.01": {
+        "kl_all": 0.05146,
+        "acc": 100.0
+      },
+      "s15_prekn_nat+struct_lam0.001": {
+        "kl_all": 0.05142,
+        "acc": 100.0
+      }
+    }
+  },
+  "near_collision": {
+    "exact": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_shipped_inraw": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_inraw_nat_lam0.01": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_inraw_nat+struct_lam0.01": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_prekn_nat_lam0.01": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_prekn_nat+struct_lam0.01": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    },
+    "s15_prekn_nat+struct_lam0.001": {
+      "acc": 100.0,
+      "collision_rate": 0.0
+    }
+  },
+  "elapsed_secs": 550.8
+}

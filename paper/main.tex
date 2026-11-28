@@ -4,7 +4,9 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}[proposition]
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -54,8 +56,9 @@ Prefill skipping cuts long-context LLM prefill cost by halting prefix tokens at 
 We compare closed-form Direct KV Fill (\dkv{}) against input-space filling (\rf{}~\cite{johnston2026ridgefill}) across six open models spanning dense, hybrid, and looped-MoE designs: \texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen3-8B}, \texttt{Qwen2.5-7B-Instruct}, \texttt{LFM3-1.7B}, \texttt{Inkling-2-Mini} ($26.4$B/$3.4$B looped MoE), and \texttt{Aion-1.0-Instruct-2.3B}.
 On dense models, \dkv{} uses $2\times$--$3.5\times$ smaller maps, achieves $1.55\times$--$1.93\times$ eager 32K TTFT at tail $4096$ ($1.72\times$--$2.23\times$ at tail $2048$; $2.2\times$--$3.2\times$ faster prefix fill than \rf{}), and exposes opposite normalization failure modes: on Llama-3.1-8B, \rf{}'s pre-RMSNorm shrinkage collapses 64K RULER to $31.8\%$ released ($46.3\%$ even when refitted on our exact calibration split) whereas \dkv{} reaches $86.1$--$86.4\%$; on QK-norm models (Qwen3-8B, LFM3-1.7B, Aion-2.3B), post-\knorm{} regression inflates key-norm spread (oracle norm repair removes $99.7\%$ of Qwen3 excess KL), and pre-\knorm{} prediction resolves it.
 On hybrid LFM3-1.7B, a tapered halo cone yields $98.8\%$ 8K--64K RULER at $1.40\times$--$1.46\times$ eager 32K TTFT ($s{=}15$).
-On looped-MoE Inkling-2-Mini (48 visits, Block \texttt{AttnRes}, \texttt{MessageGate}, NVFP4/MXFP8), exploiting \texttt{AttnRes} enables a \textbf{0\,MiB} epilogue skip ($s{=}42$: $1.16\times$ TTFT, $\text{KL}{=}0.00040$, $100.1\%$ key recovery), while $22$--$55\,$MiB reduced-rank residual adapters reach $1.29\times$--$2.03\times$ TTFT, $100\%$ ($82/82$) 8K--32K RULER even at $s{=}18$, strong retention on non-NIAH variable tracking and frequency aggregation ($76.7$--$86.7\%$ vs.\ $78.9\%$ exact), and zero-recalibration transfer to \texttt{Q4\_0}/\texttt{Q3\_0} weights ($\le 0.0011$ KL shift).
-On top-SWA Aion-2.3B (no global layers in layers 17--27), \textbf{0\,MiB} skipping ($s{=}17$) reaches $1.30\times$ mathematically exact or $1.48\times$ zero-halo ($\text{KL}{=}0.00095$, tighter than \texttt{Q8\_0}'s $0.00141$, exact RULER parity), and $24\,$MiB \texttt{prekn} reaches $1.73\times$--$2.03\times$.
+On looped-MoE Inkling-2-Mini (48 visits, Block \texttt{AttnRes}, \texttt{MessageGate}, NVFP4/MXFP8), exploiting \texttt{AttnRes} enables a \textbf{0\,MiB} epilogue skip ($s{=}42$: $1.16\times$ TTFT, $\text{KL}{=}0.00040$, $100.1\%$ key recovery), while $22$--$55\,$MiB reduced-rank residual adapters reach $1.29\times$--$2.03\times$ 32K TTFT ($2.15\times$ chunked 64K TTFT at $25.1\,$GiB VRAM), $100\%$ 8K--32K ($82/82$) and 64K ($12/12$) RULER even at $s{=}18$, strong retention on non-NIAH variable tracking and frequency aggregation ($76.7$--$86.7\%$ vs.\ $78.9\%$ exact), and zero-recalibration transfer to \texttt{Q4\_0}/\texttt{Q3\_0} weights ($\le 0.0011$ KL shift).
+On top-SWA Aion-2.3B (no global layers in layers 17--27), \textbf{0\,MiB} skipping ($s{=}17$) reaches $1.30\times$ mathematically exact or $1.48\times$ zero-halo ($\text{KL}{=}0.00095$, tighter than \texttt{Q8\_0}'s $0.00141$, exact RULER parity; verified on NVIDIA CUDA L4 at $1.49\times$/$1.75\times$), and $24\,$MiB \texttt{prekn} reaches $1.73\times$--$2.03\times$.
+Finally, we prove five propositions unifying normalization geometry, softmax perturbation margins, out-of-distribution Mahalanobis leverage, hybrid short-tail blind zones, and cross-quantization residual stability, and validate them with a 6-model adversarial stress suite that uncovers four failure modes (structured JSON/hex OOD, near-collision keys, short-tail SWA seams, and shallow-split long-decode drift) together with their verified, zero-inference-overhead fixes.
 \end{abstract}
 
 \section{Introduction}
@@ -70,7 +73,8 @@ We study \textbf{Direct KV Fill (\dkv{})}: closed-form ridge regression from mid
   \item \textbf{Normalization placement and causal norm isolation:} On all three QK-norm models (Qwen3-8B, LFM3-1.7B, Aion-2.3B), regressing post-\knorm{} keys degrades fidelity ($2\times$ norm spread on Qwen3, $2.8\times$--$9.1\times$ higher KL on Aion). Rescaling only per-token scalar norms with an oracle removes $99.7\%$ of the excess KL above \texttt{prekn} on Qwen3-8B ($0.662 \to 0.030$ vs.\ \texttt{prekn} $0.028$), and predicting pre-\knorm{} keys resolves the failure (Figure~\ref{fig:mech}a, Section~\ref{sec:mechanism}).
   \item \textbf{Scale corrections and exact-key controls:} Per-head value variance matching (\texttt{vscale}) improves key-token loss on Llama and trades novel loss for key loss on Qwen3. Whole-key gain ($\times 1.27$) improves Llama key-token loss even on \emph{exact} keys, showing it is a base-model property at 32K rather than a fill correction; it degrades Qwen3 (post-norm) and Qwen2.5.
   \item \textbf{Hybrid tapered halo cone, local-op ablation, and negative feature screen:} We derive a shrinking halo cone for conv+SWA+global models (LFM3-1.7B, Figure~\ref{fig:method}b) that pairs with both input-space maps ($98.0\%$ at $s{=}11$, $98.8\%$ at $s{=}15$, $99.7\%$ at 64K RULER) and $2\times$-smaller \dkv{} maps ($97.7\%$ / $96.6\%$), show that keeping prefix conv/SWA ops with linearized MLPs cuts $s{=}19$ KL to $0.0027$ (overlapping \texttt{Q8\_0}'s $0.0023$), and report a 9-family zero-training feature screen (mean-centered AC $R^2$ proxy) where no family offers a clear compute-adjusted win over deeper splits.
-  \item \textbf{Zero-byte regimes, looped-MoE residual adapters, and cross-quant transfer:} On \texttt{Inkling-2-Mini} and \texttt{Aion-2.3B} (Section~\ref{sec:generalization}), respecting architecture structure unlocks \textbf{0\,MiB} skipping ($1.16\times$ TTFT / $\text{KL}{=}0.00040$ / $100.1\%$ key recovery on Inkling $s{=}42$; $1.30\times$ mathematically exact or $1.48\times$ zero-halo / $\text{KL}{=}0.00095 < \texttt{Q8\_0}$ on Aion $s{=}17$). On Inkling, data-optimal reduced-rank pre-\texttt{sconv} residual adapters ($22$--$55\,$MiB, $<0.3\%$ of model size) reach $1.29\times$--$2.03\times$ 32K TTFT, $100\%$ ($82/82$) 8K--32K RULER even at $s{=}18$, and transfer with zero re-calibration onto \texttt{Q4\_0}/\texttt{Q8\_0}, extreme \texttt{ALL-Q4\_0}, and 3-bit \texttt{Q3\_0} weights ($\le 0.0011$ KL shift, $<0.0008$ on \texttt{Q4\_0}).
+  \item \textbf{Zero-byte regimes, looped-MoE residual adapters, 64K chunked scaling, and cross-quant transfer:} On \texttt{Inkling-2-Mini} and \texttt{Aion-2.3B} (Section~\ref{sec:generalization}), respecting architecture structure unlocks \textbf{0\,MiB} skipping ($1.16\times$ TTFT / $\text{KL}{=}0.00040$ / $100.1\%$ key recovery on Inkling $s{=}42$; $1.30\times$ mathematically exact or $1.48\times$ zero-halo / $\text{KL}{=}0.00095 < \texttt{Q8\_0}$ on Aion $s{=}17$). On Inkling, data-optimal reduced-rank pre-\texttt{sconv} residual adapters ($22$--$55\,$MiB, $<0.3\%$ of model size) reach $1.29\times$--$2.03\times$ 32K TTFT ($2.15\times$ chunked 64K TTFT at $25.1\,$GiB VRAM), $100\%$ 8K--32K ($82/82$) and 64K ($12/12$) RULER even at $s{=}18$, and transfer with zero re-calibration onto \texttt{Q4\_0}/\texttt{Q8\_0}, extreme \texttt{ALL-Q4\_0}, and 3-bit \texttt{Q3\_0} weights ($\le 0.0011$ KL shift, $<0.0008$ on \texttt{Q4\_0}).
+  \item \textbf{Unified theoretical analysis and 6-model adversarial stress testing:} Section~\ref{sec:theory} proves five propositions explaining pre-RMSNorm amplification, post-QK-norm radial contraction, softmax KL and near-collision margins, OOD Mahalanobis leverage, short-tail SWA blind zones, and host-anchored quantization stability. Section~\ref{sec:adversarial} stress-tests all six models on structured JSON/hex/multilingual OOD, 16-way near-collision keys, state overwrite, short-tail seams, 320-token greedy/sampled decode, 4-turn KV-cache reuse, and position-1 boundary needles, verifying that mixing $+12$ disjoint synthetic structured docs cuts OOD leverage by $41$--$59\%$ and key MSE by $25$--$60\%$ with zero natural-text regression, advancing dense splits to $50\%$ depth resolves near-collision/overwrite/multi-turn/long-decode breaks, and adaptive halo $h_{\text{auto}} = \max(0, W{-}T)$ restores $100\%$ ($20/20$ cells) short-tail seam recall on Aion while running faster than \texttt{tail=4096} ($1.90\times$ vs.\ $1.75\times$ CUDA L4 32K TTFT).
 \end{enumerate}
 
 \paragraph{Scope and upfront limitations.}
@@ -78,10 +82,10 @@ We state our nine main limitations up front:
 (i)~\emph{Wall-clock speed:} eager-PyTorch 32K TTFT is directly timed on all six models (one document, median of 3 warm runs on B70): dense Llama-3.1-8B ($1.21\times$--$2.09\times$), Qwen3-8B ($1.83\times$--$2.11\times$; $1.67\times$ via our standalone stock-HF \texttt{DirectKVRunner} with no custom SDPA kernel), and Qwen2.5-7B ($1.93\times$--$2.23\times$), plus hybrid LFM3-1.7B ($1.19\times$--$2.47\times$), Inkling-2-Mini ($1.16\times$--$2.03\times$), and Aion-2.3B ($1.30\times$--$2.26\times$); theoretical skip percentages in tables omit extra layer passes on halo tokens and prefix projection overhead (broken out explicitly in Table~\ref{tab:dense_ttft}).
 (ii)~\emph{Novel-token sensitivity on Llama:} 512-token novel $\Delta$NLL does not cleanly separate strong fill arms from dropping the prefix on Llama-3.1-8B ($+0.0426$ at 32K, $+0.0299$ at 64K); Llama quality discrimination rests on prefix-dependent key tokens (counts in Section~\ref{sec:setup}) and RULER.
 (iii)~\emph{Model specificity:} \dkv{}'s large margin over \rf{} and the K-gain win hold on Llama-3.1-8B only; on Qwen2.5-7B \rf{} leans ahead on key tokens, on LFM3 input-space maps edge \dkv{} on key tokens, on Aion \texttt{prekn} and \texttt{in\_raw} tie closely, and K-gain hurts Qwen3 (post-norm) and Qwen2.5.
-(iv)~\emph{RULER subsets, baseline maps, and non-NIAH limits:} NIAH scores cover needle-in-prefix subsets ($n{=}213$ Llama, $n{=}214$ LFM3 at 8K--64K; $n{=}82$ stratified Inkling and $n{=}141$ Aion at 8K--32K, as Inkling 64K exceeds 32\,GiB VRAM and Aion's context window is 32K) with cluster-bootstrapped CIs; Llama 64K RULER directly evaluates both released and same-calibration refit \rf{} maps ($31.8\%$ vs.\ $46.3\%$), while 8K--32K Llama NIAH uses released \rf{} maps. Beyond NIAH, we evaluate 8K--32K multi-hop variable tracking (\texttt{vt}) and common words extraction (\texttt{cwe}, Table~\ref{tab:non_niah}): Inkling $s{=}42/30$ holds near exact ($86.7\% / 76.7\%$ vs.\ $78.9\%$), whereas aggressive Llama $s{=}12$ collapses ($4.3\%$ vs.\ $53.7\%$ exact) and requires $s{=}16$ ($42.0\%$; \texttt{vt} $50.7\%$).
+(iv)~\emph{RULER subsets, baseline maps, and non-NIAH limits:} NIAH scores cover needle-in-prefix subsets ($n{=}213$ Llama, $n{=}214$ LFM3 at 8K--64K; $n{=}82$ stratified Inkling at 8K--32K plus $n{=}12$ chunked 64K across all 4 tasks; $n{=}141$ Aion at 8K--32K, Aion's native YaRN window, with 4/4 official-HF exact parity on failed items) with cluster-bootstrapped CIs; Llama 64K RULER directly evaluates both released and same-calibration refit \rf{} maps ($31.8\%$ vs.\ $46.3\%$), while 8K--32K Llama NIAH uses released \rf{} maps. Beyond NIAH, we evaluate 8K--32K multi-hop variable tracking (\texttt{vt}) and common words extraction (\texttt{cwe}, Table~\ref{tab:non_niah}): Inkling $s{=}42/30$ holds near exact ($86.7\% / 76.7\%$ vs.\ $78.9\%$), whereas aggressive Llama $s{=}12$ collapses ($4.3\%$ vs.\ $53.7\%$ exact) and requires $s{=}16$ ($42.0\%$; \texttt{vt} $50.7\%$).
 (v)~\emph{LFM3 64K behavior:} at 64K, LFM3-1.7B's own prefix-dropped baseline scores lower novel NLL than full 64K context ($-0.239$ nats), verified in CPU FP32 as native model behavior; parts of the 64K corpus stitch multiple public sources.
 (vi)~\emph{Feature screen proxy:} the 9-family screen uses held-out mean-centered (AC) $R^2$ on 6 documents and is unconfirmed in end-to-end NLL.
-(vii)~\emph{Single GPU and attention backends:} all GPU runs used one Intel Arc Pro B70 (32\,GiB, PyTorch 2.13+xpu); Llama $s{=}12$ 32K/64K NLL used \rf{}'s FP32 reference attention loop, Inkling used Q-tiled FP32-score attention with hardware-independent NVFP4/MXFP8 LUTs, and all other runs used oneDNN SDPA (\texttt{fallback=0}); numbers are never compared across backends. On Aion, the $s{=}17$ and \texttt{h2k} 30$\times$32K rows are point estimates because the initial run did not save per-document arrays; all \texttt{h0} \texttt{prekn}, \texttt{postkn}, and \texttt{in\_raw} arms were re-evaluated with per-document records and 95\% CIs (Appendix Table~\ref{tab:aion_full}).
+(vii)~\emph{Hardware and attention backends:} primary 30-doc runs used one Intel Arc Pro B70 (32\,GiB, PyTorch 2.13+xpu), supplemented by independent NVIDIA L4 CUDA (22\,GiB, PyTorch 2.14+cu130) runs for adversarial fix verification and cross-vendor TTFT parity (Aion 32K CUDA $1.494\times / 1.750\times$ matching B70's $1.48\times / 1.73\times$ within $1\%$; Llama 16K \texttt{DirectKVRunner} $1.349\times / 1.261\times$; chunked Inkling 16K $1.089\times$--$1.858\times$); Llama $s{=}12$ 32K/64K NLL used \rf{}'s FP32 reference attention loop, Inkling used Q-tiled FP32-score attention with hardware-independent NVFP4/MXFP8 LUTs, and all other B70 runs used oneDNN SDPA (\texttt{fallback=0}); numbers are never compared across backends. On Aion, the $s{=}17$ and \texttt{h2k} 30$\times$32K rows are point estimates because the initial run did not save per-document arrays; all \texttt{h0} \texttt{prekn}, \texttt{postkn}, and \texttt{in\_raw} arms were re-evaluated with per-document records and 95\% CIs (Appendix Table~\ref{tab:aion_full}).
 (viii)~\emph{Falsified initial hypotheses:} post-norm \dkv{} failed on QK-norm models (motivating \texttt{prekn}), and single-state $h_s$ failed on Inkling-2-Mini (motivating Block-\texttt{AttnRes} + \texttt{MessageGate} residual adapters).
 (ix)~\emph{Open mechanisms:} key-norm rescaling hurt on Qwen2.5/Qwen3 \rf{}, the residual non-bias portion of Qwen2.5 K-gain degradation ($+0.045$ nats after excluding the top-5 bias heads, Section~\ref{sec:results}), and unnormalized-vs-normalized \dkv{} divergence on Llama 64K remain open.
 
@@ -152,6 +156,117 @@ which costs about $3\,$ms per layer at 32K. $(U_v,V_v)$ come from the reduced-ra
 \paragraph{Step C: exact post-projection ops.} The corrected projections pass through the host's exact 4-tap \texttt{dynamic\_\-short\_\-conv1d} (static plus dynamic weights), \texttt{L2Clip} (threshold $22.627$), and unweighted \texttt{v\_norm} ($\epsilon{=}10^{-6}$) to give prefix $K,V \in \mathbb{R}^{M\times 8\times 128}$. Decode runs all 48 visits exact.
 
 \paragraph{Adapter format and engine integration.} Each adapter is one \texttt{.safetensors} file with three BF16 tensors per skipped global visit ($V_v$, $U_v$, $b_v$) and a self-describing header (schema \texttt{inkling2\_prefill\_skip\_v1}, split visit, global visits, rank, input/output dimension $9216/2112$, ridge $\lambda{=}0.01$, 72 calibration documents / $835{,}200$ tokens, recommended tail and halo). Because Steps A and C use only operations the host already implements (\texttt{BlockAttnRes}, \texttt{MessageGate}, $W_k/W_v$, \texttt{dynamic\_short\_conv1d}) and Step B is two skinny GEMMs per skipped global, an inference engine needs no change to its base weights or quantization format: llama.cpp/ggml, vLLM, MLX, or SGLang style engines only add the capture of the four block states, the Step B GEMMs, and a two-phase prefill driver. The step-by-step specification, including the mid-pass split bookkeeping, ships with the Inkling repository. This is why one stock-calibrated adapter transfers across host quantizations (Section~\ref{sec:generalization}).
+
+\section{Theoretical Analysis of Closed-Form KV Prediction}
+\label{sec:theory}
+
+We formalize five structural properties of closed-form prefill skipping that unify our normalization findings, explain the failure modes uncovered by adversarial stress testing (Section~\ref{sec:adversarial}), and yield concrete, zero-overhead remedies.
+
+\begin{proposition}[Unified Normalization Geometry]
+\label{prop:norm_geom}
+Let $h_\ell \in \mathbb{R}^D$ be the exact input residual stream to skipped layer $\ell \ge s$ and $\hat{h}_\ell$ its ridge predictor from $h_s$.
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Pre-RMSNorm anisotropic amplification (\rf{}):} Decompose $h_\ell = h_\ell^{\mathcal{S}} + h_\ell^{\mathcal{B}}$ ($h_\ell^{\mathcal{S}} \perp h_\ell^{\mathcal{B}}$) into a high-predictability subspace $\mathcal{S}$ and orthogonal bulk $\mathcal{B}$ with energy shares $f_{\mathcal{S}} + f_{\mathcal{B}} = 1$ and ridge RMS retentions $\rho_{\mathcal{S}} = \|\hat{h}_\ell^{\mathcal{S}}\|_2 / \|h_\ell^{\mathcal{S}}\|_2 > \rho_{\mathcal{B}} = \|\hat{h}_\ell^{\mathcal{B}}\|_2 / \|h_\ell^{\mathcal{B}}\|_2$. Then the total norm retention $\rho_{\text{tot}} = \sqrt{f_{\mathcal{S}}\rho_{\mathcal{S}}^2 + f_{\mathcal{B}}\rho_{\mathcal{B}}^2}$ satisfies $\rho_{\text{tot}} < \rho_{\mathcal{S}}$, so applying $\rmsnorm(\hat{h}_\ell) = \frac{\sqrt{D}}{\|\hat{h}_\ell\|_2}\hat{h}_\ell$ inflates every component in $\mathcal{S}$ by
+  \begin{equation}
+    \gamma_{\mathcal{S}} = \frac{\rho_{\mathcal{S}}}{\rho_{\text{tot}}} = \frac{1}{\sqrt{f_{\mathcal{S}} + f_{\mathcal{B}}(\rho_{\mathcal{B}}/\rho_{\mathcal{S}})^2}} > 1,
+    \qquad \frac{\partial \gamma_{\mathcal{S}}}{\partial f_{\mathcal{B}}} > 0.
+    \label{eq:rms_amp}
+  \end{equation}
+  In particular, tokens with larger unpredictable bulk share $f_{\mathcal{B}}(t)$ (equivalently, lower true signal norm) receive strictly stronger key-norm amplification.
+  \item \textbf{Additive bias damping:} If $K_\ell = W_K \rmsnorm(h_\ell) + b_K$ with zero-mean AC component orthogonal to $b_K$ and bias energy share $f_b = \|b_K\|_2^2 / \mathbb{E}[\|K_\ell\|_2^2]$, inflating the AC component by $\gamma_{\text{AC}}$ produces overall key-norm ratio $\sqrt{f_b + (1 - f_b)\gamma_{\text{AC}}^2}$.
+  \item \textbf{Post-QK-norm radial contraction (\texttt{postkn} vs.\ \texttt{prekn}):} Under per-head QK-norm $K = \mathbf{g} \odot \rmsnorm(K^{\text{pre}})$, exact keys lie on the fixed-RMS ellipsoid $\mathcal{E}_{\mathbf{g}} = \{k \in \mathbb{R}^{d_h} : \|\mathbf{g}^{-1}\odot k\|_2^2 = d_h\}$. For any $L_2$-optimal predictor $\hat{K}$ of post-norm $K$, residual orthogonality ($K - \hat{K} \perp \hat{K}$) gives
+  \begin{equation}
+    \mathbb{E}\bigl[\|\mathbf{g}^{-1}\odot \hat{K}\|_2^2\bigr] = d_h - \mathbb{E}\bigl[\|\mathbf{g}^{-1}\odot (K - \hat{K})\|_2^2\bigr] < d_h,
+    \label{eq:qknorm_contract}
+  \end{equation}
+  contracting predicted keys strictly inside $\mathcal{E}_{\mathbf{g}}$ with strongest shrinkage on low-predictability tokens. Regressing $K^{\text{pre}}$ and applying exact $\knorm$ projects $\hat{K}^{\text{pre}}$ radially onto $\mathcal{E}_{\mathbf{g}}$, making radial norm error identically zero.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (1), orthogonality of $\hat{h}_\ell^{\mathcal{S}}$ and $\hat{h}_\ell^{\mathcal{B}}$ gives $\|\hat{h}_\ell\|_2^2 = (\rho_{\mathcal{S}}^2 f_{\mathcal{S}} + \rho_{\mathcal{B}}^2 f_{\mathcal{B}})\|h_\ell\|_2^2 = \rho_{\text{tot}}^2 \|h_\ell\|_2^2$; dividing $\hat{h}_\ell^{\mathcal{S}}$ by $\|\hat{h}_\ell\|_2 / \sqrt{D}$ scales its norm relative to $\rmsnorm(h_\ell)^{\mathcal{S}}$ by $\rho_{\mathcal{S}} / \rho_{\text{tot}}$, and since $\rho_{\mathcal{B}}/\rho_{\mathcal{S}} < 1$, replacing $f_{\mathcal{S}} = 1 - f_{\mathcal{B}}$ makes the denominator strictly decreasing in $f_{\mathcal{B}}$.
+For (2), $\mathbb{E}[\|\gamma_{\text{AC}} K_{\text{AC}} + b_K\|_2^2] = \gamma_{\text{AC}}^2 \mathbb{E}[\|K_{\text{AC}}\|_2^2] + \|b_K\|_2^2 = \bigl((1-f_b)\gamma_{\text{AC}}^2 + f_b\bigr)\mathbb{E}[\|K_\ell\|_2^2]$.
+For (3), multiplying $K = \hat{K} + (K - \hat{K})$ coordinate-wise by $\mathbf{g}^{-1}$ preserves orthogonality in the $\mathbf{g}^{-2}$-weighted inner product for any coordinate-wise linear MMSE/ridge predictor, yielding $\mathbb{E}[\|\mathbf{g}^{-1}\odot K\|_2^2] = \mathbb{E}[\|\mathbf{g}^{-1}\odot \hat{K}\|_2^2] + \mathbb{E}[\|\mathbf{g}^{-1}\odot(K - \hat{K})\|_2^2] = d_h$. Applying $\knorm$ to $\hat{K}^{\text{pre}}$ enforces $\|\mathbf{g}^{-1}\odot \knorm(\hat{K}^{\text{pre}})\|_2^2 = d_h$ identically.
+\end{proof}
+
+Equation~\eqref{eq:rms_amp} directly predicts our empirical Llama-3.1-8B measurements (Section~\ref{sec:mechanism}): substituting $\rho_{\mathcal{S}} = 0.964$ (top-16 dims) and $\rho_{\text{tot}} = 0.779$ gives $\gamma_{\mathcal{S}} = 1.237\times$ (measured $1.262\times$) and explains both the monotone quintile spread ($1.304 \to 1.220$) and the $51.0\%$ attention concentration onto the lowest-norm key decile. Part~(2) matches Qwen2.5-7B to four digits ($1.082\times$ predicted vs.\ $1.0816\times$ measured), and Part~(3) explains why oracle scalar-norm repair removes $99.7\%$ of Qwen3-8B's post-\knorm{} excess KL.
+
+\begin{proposition}[Attention Softmax Perturbation, Near-Collision Margin, and K/V Asymmetry]
+\label{prop:softmax}
+For a query $q \in \mathbb{R}^{d_h}$ attending over keys $\{k_j\}_{j=1}^N$ with exact logits $z_j = q^\top k_j / \sqrt{d_h}$ and perturbed logits $\hat{z}_j = z_j + \delta_j$ where $\delta_j = q^\top(\hat{k}_j - k_j)/\sqrt{d_h}$, let $p = \mathrm{softmax}(z)$, $\hat{p} = \mathrm{softmax}(z + \delta)$, and $p_\alpha = \mathrm{softmax}(z + \alpha \delta)$ for $\alpha \in [0, 1]$. Then:
+\begin{equation}
+  D_{\mathrm{KL}}(p \,\|\, \hat{p})
+  = \int_0^1 (1-\alpha)\,\operatorname{Var}_{p_\alpha}(\delta)\,d\alpha
+  \le \frac{1}{8}\bigl(\max_j \delta_j - \min_j \delta_j\bigr)^2,
+  \label{eq:softmax_kl}
+\end{equation}
+with local quadratic expansion $D_{\mathrm{KL}}(p\,\|\,\hat{p}) = \frac{1}{2}\operatorname{Var}_p(\delta) + O(\|\delta\|_\infty^3)$ and $\operatorname{Var}_p(\delta) \le \frac{\|q\|_2^2}{d_h}\mathbb{E}_p[\|\hat{k}_j - k_j\|_2^2]$.
+Moreover, for a retrieval query with target key $k^*$ and distractors $\{k_j\}_{j \neq *}$ separated by logit margin $\Delta = z^* - \max_{j \neq *} z_j > 0$, argmax key routing is preserved whenever $\max_{j \neq *}(\delta_j - \delta^*) < \Delta$.
+\end{proposition}
+\begin{proof}
+Define $\psi(\alpha) = \log\sum_j p_j e^{\alpha \delta_j} - \alpha \mathbb{E}_p[\delta]$. A direct computation gives $\psi(0) = 0$, $\psi(1) = \log(\sum_j e^{z_j+\delta_j}/\sum_j e^{z_j}) - \mathbb{E}_p[\delta] = D_{\mathrm{KL}}(p\,\|\,\hat{p})$, $\psi'(\alpha) = \mathbb{E}_{p_\alpha}[\delta] - \mathbb{E}_p[\delta]$ (so $\psi'(0)=0$), and $\psi''(\alpha) = \operatorname{Var}_{p_\alpha}(\delta)$. Taylor's theorem with integral remainder yields $\psi(1) = \int_0^1 (1-\alpha)\psi''(\alpha)\,d\alpha$. Popoviciu's inequality $\operatorname{Var}_{p_\alpha}(\delta) \le \frac{1}{4}(\max_j \delta_j - \min_j \delta_j)^2$ integrated against $(1-\alpha)$ gives the factor $\frac{1}{8}$. Cauchy--Schwarz gives $\operatorname{Var}_p(\delta) \le \mathbb{E}_p[\delta_j^2] \le \frac{\|q\|_2^2}{d_h}\mathbb{E}_p[\|\hat{k}_j - k_j\|_2^2]$, and $\hat{z}^* > \hat{z}_j \iff \delta_j - \delta^* < z^* - z_j$ yields the margin condition.
+\end{proof}
+
+Proposition~\ref{prop:softmax} yields two practical consequences verified in Sections~\ref{sec:results} and~\ref{sec:adversarial}:
+(i)~\emph{Near-collision threshold:} near-identical keys (e.g., \texttt{vault-A7X01..16}) shrink the exact logit margin $\Delta$ while residual key error scales as $\sqrt{1 - R^2_K(s)}$; shallow splits therefore cross the collision boundary even when standard NIAH (large $\Delta$) remains near $100\%$, whereas moving $s$ to $50\%$ depth reduces $\sqrt{1 - R^2_K(s)}$ below $\Delta$.
+(ii)~\emph{Key-vs.-value scaling asymmetry:} value error enters attention output linearly ($\sum_j p_j(\hat{v}_j - v_j)$), so matching per-head value RMS via \texttt{vscale} cannot distort routing; key gain $k_j \mapsto g k_j$ enters exponentially inside softmax ($p_j \propto e^{g z_j}$), making it beneficial only on specific models and actively harmful on query-independent bias heads (Qwen2.5 Appendix Table~\ref{tab:qwen25_bias}).
+
+\begin{proposition}[Out-of-Distribution Covariance Leverage and Ridge Shrinkage]
+\label{prop:ood_leverage}
+Let $S_{\text{cal}} = U \operatorname{diag}(\sigma_1^2, \dots, \sigma_D^2) U^\top$ be the centered calibration covariance of $u_s$ with mean variance $\bar{\sigma}^2 = \frac{1}{D}\operatorname{tr}(S_{\text{cal}})$, and suppose $Y_\ell = W_* \tilde{u}_s + b_* + \varepsilon$ with $\mathbb{E}[\varepsilon \mid \tilde{u}_s] = 0$. For the ridge estimator $W_\lambda = C_{yx}(S_{\text{cal}} + \lambda \bar{\sigma}^2 I)^{-1}$, the deterministic shrinkage bias on any centered test state $\tilde{u} = u_s - \bar{u}_s$ satisfies
+\begin{equation}
+  \bigl\|(W_\lambda - W_*)\tilde{u}\bigr\|_2^2
+  \le \|W_*\|_2^2\,(\lambda \bar{\sigma}^2)\,\tilde{u}^\top \bigl(S_{\text{cal}} + \lambda \bar{\sigma}^2 I\bigr)^{-1} \tilde{u}
+  = \|W_*\|_2^2\,(\lambda \bar{\sigma}^2 D)\,L_\lambda(\tilde{u}),
+  \label{eq:ood_bound}
+\end{equation}
+where $L_\lambda(\tilde{u}) = \frac{1}{D}\tilde{u}^\top(S_{\text{cal}} + \lambda \bar{\sigma}^2 I)^{-1}\tilde{u}$ is the normalized regularized Mahalanobis leverage of $\tilde{u}$.
+\end{proposition}
+\begin{proof}
+In the eigenbasis $U$ of $S_{\text{cal}}$, the noiseless ridge map acts as $W_\lambda u_i = \frac{\sigma_i^2}{\sigma_i^2 + \lambda \bar{\sigma}^2} W_* u_i$, so $(W_\lambda - W_*)u_i = -a_i W_* u_i$ with $a_i = \frac{\lambda \bar{\sigma}^2}{\sigma_i^2 + \lambda \bar{\sigma}^2} \in (0, 1]$. By submultiplicativity and $a_i^2 \le a_i$,
+\[
+  \bigl\|(W_\lambda - W_*)\tilde{u}\bigr\|_2^2
+  \le \|W_*\|_2^2 \sum_{i=1}^D a_i^2 (\tilde{u}^\top u_i)^2
+  \le \|W_*\|_2^2 (\lambda \bar{\sigma}^2) \sum_{i=1}^D \frac{(\tilde{u}^\top u_i)^2}{\sigma_i^2 + \lambda \bar{\sigma}^2}
+  = \|W_*\|_2^2 (\lambda \bar{\sigma}^2)\,\tilde{u}^\top (S_{\text{cal}} + \lambda \bar{\sigma}^2 I)^{-1}\tilde{u}. \qedhere
+\]
+\end{proof}
+
+Proposition~\ref{prop:ood_leverage} explains the sharp OOD asymmetry observed in Section~\ref{sec:adversarial}: multilingual prose aligns with the principal semantic subspace of natural-text $S_{\text{cal}}$ (low $L_\lambda$), whereas dense high-entropy structured syntax (JSON tables, hex/Base64 logs) projects onto low-variance tail eigenvectors ($\sigma_i^2 \ll \lambda \bar{\sigma}^2$), suffering heavy ridge over-shrinkage. Mixing a small fraction $\alpha$ of disjoint synthetic structured documents into calibration updates $S_{\text{cal}} \mapsto (1-\alpha)S_{\text{nat}} + \alpha S_{\text{struct}}$, lifting structured-subspace eigenvalues to $\ge \alpha \sigma_{i,\text{struct}}^2$ and cutting both $L_\lambda(\tilde{u})$ and structured-OOD error at zero inference cost while perturbing in-distribution eigenvalues by only $O(\alpha)$ (verified empirically on Qwen3-8B, Llama-3.1-8B, Qwen2.5-7B, and LFM3-1.7B in Section~\ref{sec:adversarial}).
+
+\begin{proposition}[Minimal Exact Hybrid Cone and Short-Tail SWA Blind Zone]
+\label{prop:halo_seam}
+Consider a hybrid model whose layers $i \in \{s, \dots, L{-}1\}$ have causal local receptive-field radii $w_i \in \{L_c{-}1,\, W{-}1,\, 0\}$ (conv, SWA, global).
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Minimal exact cone:} Assuming exact global prefix KV on $[0, P{-}1]$, the backward recurrence $r_L = 0$, $r_i = r_{i+1} + w_i$ (Eq.~\eqref{eq:halo}) is both necessary and sufficient for every layer $i \ge s$ to receive exact local receptive fields on all tail positions $[P, N{-}1]$.
+  \item \textbf{Short-tail blind zone and adaptive halo:} Suppose layers above $s$ include SWA of window $W$ and the halo is capped at $h < r_s$. At the final query position $N{-}1$, direct single-hop SWA attention spans $[N{-}W, N{-}1]$. When $T \ge W$, $[N{-}W, N{-}1] \subseteq [P, N{-}1]$ so $h{=}0$ creates no single-hop blind zone. When $T < W$ and $h{=}0$, the interval $[N{-}W, P{-}1]$ of width $W - T$ immediately preceding the seam $P$ is missing from upper-layer SWA caches; on \emph{top-SWA} stacks lacking upper global attention (such as Aion layers 17--27), this creates an uncompensated blind zone, whereas models with a final global attention layer (such as Inkling visit $v{=}47$) retain a direct global path to $[N{-}W, P{-}1]$. Setting
+  \begin{equation}
+    h_{\text{auto}}(T, W) = \max(0,\, W - T)
+    \label{eq:auto_halo}
+  \end{equation}
+  eliminates the entire single-hop SWA blind zone while bounding the active upper-layer length to $T + h_{\text{auto}} = \max(T, W)$ (strictly faster than inflating $T$ to $4096$ whenever $W < 4096$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) By backward induction from $i = L$: computing exact layer-$i$ outputs on $[P{-}r_{i+1}, N{-}1]$ requires exact layer-$i$ inputs on $[P{-}r_{i+1}{-}w_i, N{-}1] = [P{-}r_i, N{-}1]$; omitting position $P{-}r_i$ changes the causal dependency set of at least one position in $[P, N{-}1]$ through the chain of maximum-radius offsets.
+(2) Under halo cap $h$, the upper SWA layers compute KV states on $[P{-}h, N{-}1]$ (where $P = N - T$). This interval covers the query's single-hop SWA window $[N{-}W, N{-}1]$ if and only if $P - h \le N - W \iff h \ge W - T$, whose minimal non-negative solution is $h_{\text{auto}}(T, W) = \max(0, W - T)$, giving active length $T + \max(0, W - T) = \max(T, W)$.
+\end{proof}
+
+\begin{proposition}[Data-Optimal RRR-SVD and Host-Anchored Quantization Stability]
+\label{prop:rrr_quant}
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Covariance-weighted Eckart--Young optimality:} Given full-rank ridge solution $W \in \mathbb{R}^{m \times D}$ and calibration covariance $S_{\text{cal}} \succeq 0$, the rank-$r$ map minimizing empirical prediction error $\sum_{t \in \mathcal{C}}\|(W_r - W)\tilde{u}_s(t)\|_2^2$ is uniquely $W_r = U_r U_r^\top W$, where $U_r \in \mathbb{R}^{m \times r}$ holds the top-$r$ eigenvectors of $W S_{\text{cal}} W^\top$, requiring no inversion of $S_{\text{cal}}$.
+  \item \textbf{Cross-quantization residual stability:} Under host weight quantization shifting split and target representations by $(x^q, y^q) = (x + \delta_x, y + \delta_y)$, a direct replacement map $\hat{y}^{\text{dir}}(x^q) = W x^q + b$ incurs transfer error bounded by $\|y^q - \hat{y}^{\text{dir}}(x^q)\|_2 \le \|y - \hat{y}^{\text{dir}}(x)\|_2 + \|\delta_y - W\delta_x\|_2$, where $\delta_y$ accumulates drift over all $L - s$ skipped layers. By contrast, a host-anchored residual map $\hat{y}^{\text{res}}(x^q) = y_0^q(x^q) + \Delta W x^q + b$ (Eqs.~\eqref{eq:zero_base}--\eqref{eq:rrr}) cancels the shared base drift $\delta_{y_0}$, reducing quantization mismatch to $\|\delta_{y - y_0} - \Delta W \delta_x\|_2$ with $\|\Delta W\|_2 \ll \|W\|_2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (1), $\frac{1}{N_{\text{cal}}}\sum_t \|(W_r - W)\tilde{u}_s(t)\|_2^2 = \|(W_r - W)S_{\text{cal}}^{1/2}\|_F^2$. By Eckart--Young--Mirsky, the best rank-$r$ approximation to $A = W S_{\text{cal}}^{1/2}$ in Frobenius norm is $U_r U_r^\top A = (U_r U_r^\top W)S_{\text{cal}}^{1/2}$, where $U_r$ contains the top-$r$ left singular vectors of $A$---equivalently the top-$r$ eigenvectors of $A A^\top = W S_{\text{cal}} W^\top$.
+For (2), direct substitution of $x^q = x + \delta_x$, $y^q = y + \delta_y$, and $y_0^q = y_0 + \delta_{y_0}$ into $y^q - \hat{y}(x^q)$ followed by the triangle inequality yields both bounds directly.
+\end{proof}
+
+Proposition~\ref{prop:rrr_quant} accounts for the stark contrast between our two quantized-host experiments (Section~\ref{sec:generalization}): Inkling-2-Mini's host-anchored residual adapters transfer onto \texttt{Q4\_0}, \texttt{ALL-Q4\_0}, and 3-bit \texttt{Q3\_0} with $\le 0.0011$ KL shift, whereas Aion-2.3B's direct replacement maps accumulate quantization drift as skip depth increases ($s{=}15 \to 13 \to 10$ on \texttt{Q4\_0}).
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -375,7 +490,7 @@ Table~\ref{tab:dense_ttft} reports measured eager 32K prefill TTFT on all three 
 
 \begin{table}[tbp]
 \centering
-\caption{\textbf{Needle-in-prefix RULER NIAH (8K--64K / 8K--32K, 4 tasks), cluster-bootstrapped by \texttt{(task, prompt\_idx)}.} Llama-3.1-8B ($n{=}213$, 84 clusters; $n = 21, 46, 65, 81$ by length) at $s{=}12$, including same-calibration \rf{} refit rows on all 81 64K items; LFM3-1.7B ($n{=}214$, 90 clusters; $n = 20, 50, 66, 78$) at $s{\in}\{7,11,15\}$ (\dkv{} LFM3 rows use \texttt{raw\_prekn+f1+halo}); Inkling-2-Mini ($n{=}82$, 46 clusters; $n = 19, 31, 32$) and Aion-2.3B ($n{=}141$, 79 clusters; $n = 23, 50, 68$) at 8K--32K only (Inkling 64K exceeds 32\,GiB VRAM; Aion's YaRN context is 32K). Bold marks highest non-exact score per model in the 64K and Overall columns.}
+\caption{\textbf{Needle-in-prefix RULER NIAH (8K--64K / 8K--32K, 4 tasks), cluster-bootstrapped by \texttt{(task, prompt\_idx)}.} Llama-3.1-8B ($n{=}213$, 84 clusters; $n = 21, 46, 65, 81$ by length) at $s{=}12$, including same-calibration \rf{} refit rows on all 81 64K items; LFM3-1.7B ($n{=}214$, 90 clusters; $n = 20, 50, 66, 78$) at $s{\in}\{7,11,15\}$ (\dkv{} LFM3 rows use \texttt{raw\_prekn+f1+halo}); Inkling-2-Mini ($n{=}82$ at 8K--32K, 46 clusters, plus $n{=}12$ chunked 64K across all 4 tasks) and Aion-2.3B ($n{=}141$, 79 clusters; $n = 23, 50, 68$) at 8K--32K (Aion's YaRN context is 32K). Bold marks highest non-exact score per model in the 64K and Overall columns.}
 \label{tab:ruler}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -405,13 +520,13 @@ Table~\ref{tab:dense_ttft} reports measured eager 32K prefill TTFT on all three 
  & $s{=}15$ \texttt{in\_raw+halo} (16\,MiB) & 95.0 & 98.0 & 99.6 & \textbf{99.7} & \textbf{98.8} \scriptsize{$[97.4, 99.9]$} \\
  & $s{=}15$ \dkv{} \texttt{prekn+halo} (8\,MiB) & 80.0 & 98.0 & 98.1 & 98.7 & 96.6 \scriptsize{$[93.4, 99.2]$} \\
 \midrule
-\multirow{6}{*}{\lcell{\textbf{Inkling-2-Mini}\\($n{=}82$,\\8K--32K)}}
- & \texttt{exact} & 100.0 & 100.0 & 100.0 & --- & 100.0 \\
- & $s{=}42$ \texttt{zero\_ar} (0\,MiB) & 100.0 & 100.0 & 100.0 & --- & \textbf{100.0} \\
+\multirow{6}{*}{\lcell{\textbf{Inkling-2-Mini}\\($n{=}82{+}12$,\\8K--64K)}}
+ & \texttt{exact} & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+ & $s{=}42$ \texttt{zero\_ar} (0\,MiB) & 100.0 & 100.0 & 100.0 & \textbf{100.0} & \textbf{100.0} \\
  & $s{=}36$ \texttt{res\_stack} (22.1\,MiB) & 100.0 & 100.0 & 100.0 & --- & \textbf{100.0} \\
- & $s{=}30$ \texttt{res\_stack} (33.2\,MiB) & 100.0 & 100.0 & 100.0 & --- & \textbf{100.0} \\
+ & $s{=}30$ \texttt{res\_stack} (33.2\,MiB) & 100.0 & 100.0 & 100.0 & \textbf{100.0} & \textbf{100.0} \\
  & $s{=}24$ \texttt{res\_stack} (44.3\,MiB) & 100.0 & 96.8 & 100.0 & --- & 98.8 \scriptsize{$[96.2, 100.0]$} \\
- & $s{=}18$ \texttt{res\_stack} h1024 (55.3\,MiB) & 100.0 & 100.0 & 100.0 & --- & \textbf{100.0} \\
+ & $s{=}18$ \texttt{res\_stack} h1024 (55.3\,MiB) & 100.0 & 100.0 & 100.0 & \textbf{100.0} & \textbf{100.0} \\
 \midrule
 \multirow{6}{*}{\lcell{\textbf{Aion-2.3B}\\($n{=}141$,\\8K--32K)}}
  & \texttt{exact} & 68.5 & 56.5 & 40.8 & --- & 50.9 \scriptsize{$[41.8, 59.8]$} \\
@@ -579,7 +694,9 @@ $s{=}18$ compact ($r{=}256$, h1024) & 62.5\% & 27.7\,MiB & 1.93$\times$ & 0.0111
 }
 \end{table}
 
-Table~\ref{tab:inkling} and Figure~\ref{fig:inkling} report full $30\times 32\text{K}$ results (16K speedups in Appendix Table~\ref{tab:inkling_ttft}: $1.05\times$--$1.54\times$, smaller than at 32K because attention cost grows with context; short-tail \texttt{tail=2048} holds at $99.95\%$ / $98.10\%$ / $95.78\%$ / $94.39\%$ / $88.18\%$ key recovery; compact $r{=}256$ variants at $16.6/27.7\,$MiB reach $95.2\% / 88.5\%$). On 8K--32K RULER NIAH ($n{=}82$, 46 clusters), \texttt{exact}, $s{=}42$, $s{=}36$, $s{=}30$, and even $s{=}18$ ($1.93\times$ TTFT) all score \textbf{$100.0\%$ ($82/82$)}, while $s{=}24$ scores $98.8\%$ ($81/82$, $100\%$ at 32K). Crucially, because the base $(k_0, v_0)$ and post-projection \texttt{sconv} execute through the host's own weights, \textbf{the exact same stock-calibrated \texttt{.safetensors} adapters transfer across aggressive host quantization with zero re-calibration} ($6\times 32\text{K}$, Figure~\ref{fig:inkling}b): relative to stock \texttt{NVFP4/MXFP8} ($s{=}30$: $\text{KL}=0.00302$, $95.5\%$ KR; $s{=}18$: $0.01009$, $90.2\%$), GGUF-style \texttt{Q4\_0} MoE + \texttt{Q8\_0} Attn scores $0.00309$ ($95.6\%$) / $0.01013$ ($89.7\%$), extreme \texttt{ALL-Q4\_0} (4-bit $W_q/W_k/W_v/W_o$) scores $0.00343$ ($95.4\%$) / $0.01087$ ($89.4\%$), and 3-bit \texttt{Q3\_0} MoE + \texttt{Q8\_0} Attn scores $0.00359$ ($94.9\%$) / $0.01112$ ($90.2\%$).
+Table~\ref{tab:inkling} and Figure~\ref{fig:inkling} report full $30\times 32\text{K}$ results (16K speedups in Appendix Table~\ref{tab:inkling_ttft}: $1.05\times$--$1.54\times$, smaller than at 32K because attention cost grows with context; short-tail \texttt{tail=2048} holds at $99.95\%$ / $98.10\%$ / $95.78\%$ / $94.39\%$ / $88.18\%$ key recovery; compact $r{=}256$ variants at $16.6/27.7\,$MiB reach $95.2\% / 88.5\%$).
+\textbf{Chunked 64K scaling:} Streaming Phase 1 in 4,096-token chunks keeps 64K peak VRAM at $24.8$--$25.1\,$GiB (within the 32\,GiB B70; 8K parity $\text{KL} = 0.00208$ vs.\ $0.00183$ BF16 shape-noise floor). On $6\times 64\text{K}$ (1 doc/domain, $468$ key tokens, \texttt{tail=4096}), $s{=}42$ \texttt{zero\_ar} holds $\text{KL}_{\text{all}} = 0.00044$ ($99.99\%$ key recovery, $1.06\times$ TTFT), $s{=}30$ $r{=}512$ reaches $0.00524$ ($95.72\%$ key recovery, $1.44\times$ TTFT), and $s{=}18$ $r{=}512$ (h1k) reaches $0.01731$ ($87.66\%$ key recovery, \textbf{$2.15\times$ 64K TTFT}, $87.6\,$s vs.\ $187.9\,$s exact). On official 64K RULER NIAH ($n{=}12$, 3 items/task across all 4 tasks), \texttt{exact}, $s{=}42$, $s{=}30$, and $s{=}18$ all score \textbf{$100.0\%$ ($12/12$)} vs.\ $0.0\%$ for \texttt{drop\_prefix}.
+On 8K--32K RULER NIAH ($n{=}82$, 46 clusters), \texttt{exact}, $s{=}42$, $s{=}36$, $s{=}30$, and even $s{=}18$ ($1.93\times$ TTFT) all score \textbf{$100.0\%$ ($82/82$)}, while $s{=}24$ scores $98.8\%$ ($81/82$, $100\%$ at 32K). Crucially, because the base $(k_0, v_0)$ and post-projection \texttt{sconv} execute through the host's own weights, \textbf{the exact same stock-calibrated \texttt{.safetensors} adapters transfer across aggressive host quantization with zero re-calibration} ($6\times 32\text{K}$, Figure~\ref{fig:inkling}b): relative to stock \texttt{NVFP4/MXFP8} ($s{=}30$: $\text{KL}=0.00302$, $95.5\%$ KR; $s{=}18$: $0.01009$, $90.2\%$), GGUF-style \texttt{Q4\_0} MoE + \texttt{Q8\_0} Attn scores $0.00309$ ($95.6\%$) / $0.01013$ ($89.7\%$), extreme \texttt{ALL-Q4\_0} (4-bit $W_q/W_k/W_v/W_o$) scores $0.00343$ ($95.4\%$) / $0.01087$ ($89.4\%$), and 3-bit \texttt{Q3\_0} MoE + \texttt{Q8\_0} Attn scores $0.00359$ ($94.9\%$) / $0.01112$ ($90.2\%$).
 
 \paragraph{Top-SWA YaRN Hybrid (\texttt{Aion-1.0-Instruct-2.3B}).}
 Aion-1.0-Instruct-2.3B is a 28-layer dense QK-norm GQA model ($D{=}2048$, $24\text{Q}/8\text{KV}$, $W{=}2048$ SWA, 32K YaRN context) whose 7 full-attention layers all lie in the lower/middle stack ($\{2,3,4,9,13,15,16\}$): \textbf{the top 11/28 layers (17--27, $39.3\%$) contain zero global attention layers}. Our standalone oneDNN-SDPA runner verified CPU FP32 parity against official HuggingFace weights ($\text{max\_abs}=9.5\times 10^{-6}$, top-1 $= 1.0000$, $8/8$ cached decode match).
@@ -629,7 +746,134 @@ $s{=}10$ \dkv{} \texttt{postkn} (h0, abl.) & 64.3\% & 24\,MiB & 1.96$\times^{\st
 Table~\ref{tab:aion} shows three clean findings on Aion-2.3B:
 (1)~\textbf{0\,MiB skipping beats \texttt{Q8\_0}:} at $s{=}17$, our exact shrinking SWA cone ($22{,}518 \to 2{,}048$ tokens across layers 17--27) delivers \textbf{$1.30\times$ real 32K TTFT} with bitwise-zero FP32 error ($\text{max\_abs}{=}0.00\times 10^0$; $0.00075$ BF16 tiling noise), and zero-halo \texttt{s17\_zero\_h0} delivers \textbf{$1.48\times$ TTFT} ($1.53\times$ at \texttt{tail=2048}) at $\text{KL}_{\text{all}} = 0.00095$, $\text{KL}_{\text{key}} = 0.0016$, and $99.98\%$ key recovery---\textbf{tighter than block-32 \texttt{Q8\_0}} ($0.00141 / 0.0034$) using zero adapter bytes, matching exact 8K--32K RULER ($51.8\%$ h0 / $50.9\%$ h2k vs.\ $50.9\%$ exact, exact to $0.1\%$ at every length under h2k, and $97.7\%$ on \texttt{niah\_single\_1}).
 (2)~\textbf{Third independent confirmation of \texttt{prekn} vs.\ \texttt{postkn}:} on Aion's QK-norm layers, \texttt{prekn} cuts KL by $3.45\times$ at $s{=}15$ ($0.00204$ vs.\ $0.00703$; $\text{KL}_{\text{key}}$ $4.26\times$ lower), $9.07\times$ at $s{=}13$ ($0.00299$ vs.\ $0.02711$; $\text{KL}_{\text{key}}$ $4.91\times$ lower), and $2.75\times$ at $s{=}10$ ($0.01395$ vs.\ $0.03843$), matching \texttt{in\_raw} ($0.00199 / 0.00286 / 0.01338$; same size since $D = 2 H_{\text{kv}} d_h = 2048$) at $2\times$ fewer prefix projection FLOPs.
-(3)~\textbf{Deep splits and \texttt{Q4\_0} transfer:} $s{=}13$ ($24\,$MiB, $1.73\times$ TTFT) retains $92.9\%$ key recovery ($94.8\%$ with h2k) and $49.1\%$ RULER ($97.7\%$ \texttt{single\_1}, exact $40.8\%$ at 32K). Evaluating stock BF16 maps directly on block-32 \texttt{Q4\_0} weights without refitting (matched $6\times 32\text{K}$ docs; Figure~\ref{fig:aion}b, Appendix Table~\ref{tab:aion_quant}) holds cleanly at $s{=}17$ ($99.9\%$) and $s{=}15$ ($94.9\% \to 92.4\%$ key recovery, KL $0.00154 \to 0.00234$), degrades modestly at $s{=}13$ ($94.8\% \to 91.4\%$, KL $0.00213 \to 0.00588$), and breaks at $s{=}10$ ($58.5\% \to 46.2\%$, KL $0.01229 \to 0.02260$). Unlike Inkling, whose adapters add a small residual to a host-computed base, Aion's maps predict the skipped layers' keys and values outright, so host quantization drift compounds as more layers are skipped.
+(3)~\textbf{Deep splits, official-HF long-context parity, and \texttt{Q4\_0} transfer:} $s{=}13$ ($24\,$MiB, $1.73\times$ TTFT) retains $92.9\%$ key recovery ($94.8\%$ with h2k) and $49.1\%$ RULER ($97.7\%$ \texttt{single\_1}, exact $40.8\%$ at 32K). To verify that Aion's $50.9\%$ exact multi-needle RULER ceiling reflects the base 2.3B checkpoint (16$\times$ YaRN from 2,048 tokens with zero global layers in 17--27) rather than our runner, we ran four failed exact items across 8K, 16K, and 32K (\texttt{niah\_multikey\_1} at 8K/16K/32K and \texttt{niah\_single\_1} at 32K) side-by-side against unmodified HuggingFace \texttt{AutoModelForCausalLM}: outputs matched character-for-character on \textbf{4/4 items} (\texttt{top1\_match=True}, mean BF16 logit diff $0.019$--$0.032$). Evaluating stock BF16 maps directly on block-32 \texttt{Q4\_0} weights without refitting (matched $6\times 32\text{K}$ docs; Figure~\ref{fig:aion}b, Appendix Table~\ref{tab:aion_quant}) holds cleanly at $s{=}17$ ($99.9\%$) and $s{=}15$ ($94.9\% \to 92.4\%$ key recovery, KL $0.00154 \to 0.00234$), degrades modestly at $s{=}13$ ($94.8\% \to 91.4\%$, KL $0.00213 \to 0.00588$), and breaks at $s{=}10$ ($58.5\% \to 46.2\%$, KL $0.01229 \to 0.02260$), directly matching Proposition~\ref{prop:rrr_quant}'s distinction between direct replacement and host-anchored residual maps.
+
+\section{Adversarial Stress Testing, Failure Modes, and Principled Fixes}
+\label{sec:adversarial}
+
+Standard NLL and RULER benchmarks test relatively well-separated needles in natural prose at a fixed tail length ($T{=}4096$). To expose hidden failure modes and directly test Propositions~\ref{prop:softmax}--\ref{prop:halo_seam}, we design an adversarial stress suite across all six models at 16K context (every fact strictly in the skipped prefix, \texttt{drop\_prefix} $= 0\%$) spanning seven stress regimes:
+(1)~\emph{High-entropy out-of-distribution (OOD) shift:} dense JSON KV tables (\texttt{json\_kv}), random hex/Base64 telemetry logs (\texttt{hex\_b64}), and mixed CJK/Cyrillic/Arabic text (\texttt{multilingual});
+(2)~\emph{16-way near-collision keys:} 16 nearly identical identifiers (\texttt{vault-A7X01..16}, $n{=}10$) measuring both exact accuracy and neighbor collision rate;
+(3)~\emph{Prefix state overwrite:} an early project code explicitly superseded by a later \texttt{CORRECTION} entry in the prefix ($n{=}6$), separating correct-new vs.\ stale-old recall;
+(4)~\emph{Short-tail SWA seam cliff:} needles placed $2$--$4{,}096$ tokens before the prefix/tail seam $P$ across $T \in \{4096, 1024, 512, 256\}$;
+(5)~\emph{320-token long decode (greedy and $T{=}0.7$, top-$p{=}0.9$ sampling):} summarizing 10 scattered 6-digit audit codes, scoring early/late fact recall and 4-gram repetition (\texttt{rep4});
+(6)~\emph{4-turn prefix-KV cache reuse:} prefilling a 12K document once and executing four sequential follow-up QA turns against the same cache ($n{=}4 \times 4 = 16$ queries); and
+(7)~\emph{Position-0/position-1 boundary stress:} adversarial non-BOS first tokens (\texttt{"|||"}, \texttt{"\textbackslash n\textbackslash n\textbackslash n"}, \texttt{"7"}, \texttt{"\S"}) and needles placed immediately at token position $1$ right after the exact \texttt{f1} sink ($n{=}6$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig7_theory_adversarial.pdf}
+  \caption{\textbf{(a) Proposition~\ref{prop:ood_leverage} empirical verification} across all three dense architectures at 50\% split depth: adding $+12$ disjoint synthetic structured calibration documents cuts normalized Mahalanobis leverage $L_\lambda$ by $41$--$57\%$ and relative key MSE by $39$--$60\%$ on \texttt{json\_kv} and \texttt{hex\_b64}, with zero regression on 6 held-out 16K natural documents. \textbf{(b) Adversarial stress breaks vs.\ verified fixes:} combining 50\% depth with structured calibration (dense models) and adaptive halo $h_{\text{auto}} = \max(0, W{-}T)$ (Aion) restores $100\%$ accuracy on JSON OOD (Qwen3), near-collision (Qwen3, Llama, Qwen2.5), state overwrite (Llama), and all $20/20$ Aion short-tail cells, while lifting Qwen2.5 320-token decode recall from $2.5\% \to 87.5\%$.}
+  \label{fig:adv}
+\end{figure}
+
+\paragraph{Four initial failure modes uncovered.}
+Running the initial natural-calibrated shallow-split adapters on Intel B70 and NVIDIA L4 revealed four concrete breaks:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Break \#1 (High-entropy structured OOD):} While \texttt{multilingual} text held at $100\%$ on Llama, Qwen3, and LFM3 (and $33.3\%$ on Qwen2.5), shallow natural-only splits collapsed on \texttt{json\_kv} and \texttt{hex\_b64}: Qwen3 $s{=}13$ dropped $100\% \to 0\%$ on both, Llama $s{=}12$ dropped $66.7\% \to 0\%$ on \texttt{json\_kv}, and Qwen2.5 $s{=}10$ dropped $100\% / 66.7\% \to 0\%$. (On LFM3 $s{=}15$, B70 initially dropped to $0\% / 33.3\%$ because thinking mode stayed open and the $0.13$ OOD logit shift triggered mid-number self-doubt inside the 24-token cap; with \texttt{enable\_thinking=False} on CUDA L4, LFM3 $s{=}15$ matched exact $66.7\% / 100.0\%$ at identical KL to 3--4 digits.)
+  \item \textbf{Break \#2 (Near-collision routing):} On 16-way \texttt{vault-A7X01..16}, shallow dense splits suffered neighbor collisions: Qwen3 $s{=}13$ dropped to $40$--$50\%$ ($50$--$60\%$ neighbor collision), Qwen2.5 $s{=}10$ fell to $10\%$, and Llama $s{=}12$ dropped to $80\%$.
+  \item \textbf{Break \#3 (Short-tail SWA seam blind zone):} On Aion-2.3B ($W{=}2048$), zero-halo skipping (\texttt{h0}) held $100\%$ at $T{=}4096 \ge W$, but dropped sharply whenever $T < W$ and the needle fell inside the Proposition~\ref{prop:halo_seam} blind zone $[N{-}W, P{-}1]$: $s{=}17$ \texttt{h0} fell to $60\%$ at $(T{=}1024, P{-}32)$, $80\%$ at $(T{=}512, P{-}2/32)$, and $40\%$ at $(T{=}256, P{-}512)$, while $s{=}13$ \texttt{h0} fell to $80\%$ at four short-tail cells.
+  \item \textbf{Break \#4 (Shallow-split long-decode \& overwrite drift + pos-0 sink stress):} At shallow splits, 320-token recall collapsed on Qwen2.5 $s{=}10$ ($2.5\%$ vs.\ $90.0\%$ exact, \texttt{rep4} $0.424$ vs.\ $0.263$) and Llama $s{=}12$ ($32.5\%$ vs.\ $82.5\%$, \texttt{rep4} $0.397$ vs.\ $0.233$), and state overwrite fell to $0\%$ on both; meanwhile, on adversarial non-BOS first tokens, omitting \texttt{f1} degraded KL by $348\times$ on Llama ($2.4783 \to 0.00712$) and $3.2\times$ on Qwen3 ($0.0923 \to 0.02925$).
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Empirical validation of Proposition~\ref{prop:ood_leverage} (NVIDIA L4 CUDA, incremental single-pass fit).} Mixing $+12$ disjoint synthetic structured documents (JSON, hex/Base64, CSV, YAML; seeds $\ge 900{,}000$, zero template overlap with evaluation) into 36 natural calibration docs slashes regularized Mahalanobis leverage $L_\lambda$ and relative key MSE on \texttt{json\_kv} and \texttt{hex\_b64} while leaving held-out $6\times 16\text{K}$ natural-domain $\text{KL}_{\text{all}}$ unchanged or slightly improved.}
+\label{tab:prop3_ood}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model (Split, Probe Layer)} & \textbf{JSON $L_\lambda$ (nat $\to$ +str)} & \textbf{JSON Key MSE ($\Delta$)} & \textbf{Hex $L_\lambda$ (nat $\to$ +str)} & \textbf{Hex Key MSE ($\Delta$)} & \textbf{Multi Key MSE} & \textbf{Held-out 6$\times$16K Nat KL} \\
+\midrule
+\textbf{Qwen3-8B} ($s{=}13$, $L_{24}$) & $1.246 \to 0.598$ (\textbf{$-52\%$}) & $0.370 \to 0.275$ (\textbf{$-26\%$}) & $1.571 \to 0.639$ (\textbf{$-59\%$}) & $0.454 \to 0.342$ (\textbf{$-25\%$}) & $0.350 \to 0.338$ & $0.00926 \to \mathbf{0.00906}$ \\
+\textbf{Qwen3-8B} ($s{=}18$, $L_{27}$) & $1.224 \to 0.664$ (\textbf{$-46\%$}) & $0.198 \to 0.112$ (\textbf{$-44\%$}) & $1.705 \to 0.815$ (\textbf{$-52\%$}) & $0.272 \to 0.137$ (\textbf{$-50\%$}) & $0.229 \to 0.226$ & $0.00814 \to \mathbf{0.00776}$ \\
+\textbf{Llama-3.1-8B} ($s{=}12$, $L_{22}$) & $1.272 \to 0.742$ (\textbf{$-42\%$}) & $0.111 \to 0.070$ (\textbf{$-37\%$}) & $1.601 \to 0.679$ (\textbf{$-58\%$}) & $0.125 \to 0.064$ (\textbf{$-49\%$}) & $0.120 \to 0.121$ & $0.00480 \to 0.00490$ \\
+\textbf{Llama-3.1-8B} ($s{=}16$, $L_{24}$) & $1.137 \to 0.671$ (\textbf{$-41\%$}) & $0.055 \to 0.030$ (\textbf{$-45\%$}) & $1.334 \to 0.579$ (\textbf{$-57\%$}) & $0.060 \to 0.024$ (\textbf{$-60\%$}) & $0.060 \to 0.059$ & $0.00186 \to 0.00189$ \\
+\textbf{Qwen2.5-7B} ($s{=}10$, $L_{19}$) & $1.124 \to 0.602$ (\textbf{$-46\%$}) & $0.113 \to 0.079$ (\textbf{$-30\%$}) & $1.489 \to 0.684$ (\textbf{$-54\%$}) & $0.128 \to 0.096$ (\textbf{$-25\%$}) & $0.117 \to 0.112$ & $0.00790 \to \mathbf{0.00754}$ \\
+\textbf{Qwen2.5-7B} ($s{=}14$, $L_{21}$) & $1.115 \to 0.567$ (\textbf{$-49\%$}) & $0.099 \to 0.060$ (\textbf{$-39\%$}) & $1.536 \to 0.730$ (\textbf{$-52\%$}) & $0.122 \to 0.072$ (\textbf{$-41\%$}) & $0.113 \to 0.113$ & $0.00459 \to \mathbf{0.00457}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Verified fixes and remaining limits.}
+Tables~\ref{tab:prop3_ood}--\ref{tab:aion_autohalo} and Figure~\ref{fig:adv} verify three zero-inference-overhead remedies directly implied by Section~\ref{sec:theory}:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Disjoint synthetic structured calibration (Proposition~\ref{prop:ood_leverage}):} Appending $+12$ synthetic structured documents (\texttt{-{}-add-structured-calib 12}) cuts \texttt{json\_kv} / \texttt{hex\_b64} Mahalanobis leverage by $41$--$59\%$ and key MSE by $25$--$60\%$ across all three dense models (Table~\ref{tab:prop3_ood}) with \emph{zero} held-out natural-domain KL regression (actually improving natural KL on Qwen3 and Qwen2.5, and within $+0.00003$ on Llama $s{=}16$). Even at shallow splits, it immediately fixes Llama $s{=}12$ near-collision ($80\% \to 100\%$), doubles Llama $s{=}12$ 320-tok recall ($32.5\% \to 60.0\%$), lifts Qwen2.5 multilingual ($33.3\% \to 100\%$), lifts Qwen3 $s{=}13$ near-collision ($40\% \to 60\%$, and $70\%$ at $\lambda{=}0.001$), and cuts LFM3 $s{=}15$ \texttt{json\_kv} / \texttt{hex\_b64} KL by $21\%$--$24\%$ ($0.131 \to 0.103$, $0.030 \to 0.023$).
+  \item \textbf{50\% split depth for fine-grained discrimination (Proposition~\ref{prop:softmax}):} Covariance coverage alone does not eliminate nonlinear cross-token binding error at shallow splits ($36$--$38\%$ depth). Advancing dense splits to $50\%$ depth ($s{=}18$ Qwen3, $s{=}16$ Llama, $s{=}14$ Qwen2.5) paired with structured calibration resolves near-collision ($100\%$ on all three models, $0\%$ collision), state overwrite ($100\%$ on all three), \texttt{json\_kv} on Qwen3 ($0\% \to 100\%$, KL $-15.6\%$) and Llama ($0\% \to 66.7\%$ exact parity), 320-token greedy and $T{=}0.7$ sampled decode (Llama $87.5\% / 82.5\%$ vs.\ $82.5\% / 77.5\%$ exact; Qwen2.5 $87.5\% / 85.0\%$ vs.\ $90.0\% / 95.0\%$; Qwen3 $65.0\% / 67.5\%$ vs.\ $60.0\% / 50.0\%$), 4-turn KV-cache reuse ($100\%$ Qwen3, $100\%$ Llama, $93.8\%$ Qwen2.5), and position-1 boundary needles ($100\%$ on all three). Two genuine limits remain: random-byte \texttt{hex\_b64} exact lookup remains $33.3\%$ on Qwen3 $s{=}18$ (despite $-20.4\%$ KL), and Qwen2.5-7B's 4-KV-head non-QK-norm design remains $0\%$ on exact JSON/hex retrieval even at $s{=}14$ (despite $-39\%$ \texttt{hex\_b64} KL), marking high-entropy synthetic hash lookup on aggressively compressed GQA as an explicit scope boundary.
+  \item \textbf{Adaptive short-tail halo $h_{\text{auto}} = \max(0, W{-}T)$ (Proposition~\ref{prop:halo_seam}):} Table~\ref{tab:aion_autohalo} verifies Eq.~\eqref{eq:auto_halo} across all $20$ \texttt{(tail, offset)} cells ($n{=}100$ items) on Aion-2.3B ($W{=}2048$): $h_{\text{auto}}$ restores \textbf{$100.0\%$ across all $20/20$ cells} on both 0\,MiB $s{=}17$ and $s{=}13$, while running \emph{faster} on NVIDIA L4 CUDA at $T{=}256 + h_{\text{auto}}{=}1792$ ($1.548\times$ at $s{=}17$, $1.901\times$ at $s{=}13$) than $T{=}4096 + \texttt{h0}$ ($1.494\times / 1.750\times$). We have shipped \texttt{max\_halo="auto"} as the default in both the Aion and Inkling runners.
+  \item \textbf{Looped-MoE architectural immunity (Proposition~\ref{prop:rrr_quant}):} On \texttt{Inkling-2-Mini}, even aggressive $s{=}18$ (skipping $62.5\%$ of visits; $1.765\times / 1.858\times$ 16K CUDA L4 TTFT for \texttt{h1k/h0}) holds \textbf{$100.0\%$ exact parity} on near-collision ($0\%$ collision), state overwrite ($0\%$ stale), all $6/6$ short-tail seam cells ($T \in \{4096, 256\}$ even at \texttt{h0}, owing to final global visit $v{=}47$), and---without any structured calibration---\textbf{$100.0\%$ on \texttt{json\_kv}, \texttt{hex\_b64}, and \texttt{multilingual}} (KL $0.0046/0.0309/0.1090$ on \texttt{json\_kv} and $0.0018/0.0232/0.0765$ on \texttt{hex\_b64} at $s{=}42/30/18$), while matching exact 320-token decode recall ($70.0\%$; \texttt{rep4} identical to exact at $0.2208$ for $s{=}42$ and $s{=}30$). Because Inkling's host-anchored \texttt{BlockAttnRes} base injects exact raw embeddings $h_0$ ($88.2\%$ of epilogue $V$) and exact 4-tap \texttt{dynamic\_short\_conv1d} directly into every skipped global cache, high-entropy structured tokens bypass the linear ridge bottleneck altogether.
+\end{itemize}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{6-model adversarial stress \& verified-fix matrix at 16K context (NVIDIA L4 CUDA).} All facts lie strictly in the skipped prefix (\texttt{drop\_prefix} $= 0\%$ everywhere). \texttt{+str} adds 12 disjoint synthetic structured calibration docs; \texttt{LD-G / LD-S} report 320-token 10-code recall under greedy / $T{=}0.7$, top-$p{=}0.9$ sampling; \texttt{4-Turn} reuses one prefilled KV cache across 4 sequential questions; \texttt{Pos-1} places the needle immediately after position-0 \texttt{f1}. $^\dagger$LFM3 state overwrite measured on Intel B70.}
+\label{tab:adversarial}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Model} & \textbf{Arm} & \textbf{Near-Coll.} & \textbf{Overwrite} & \textbf{JSON} & \textbf{Hex} & \textbf{Multi} & \textbf{LD-G / LD-S} & \textbf{4-Turn} & \textbf{Pos-1} \\
+\midrule
+\multirow{4}{*}{\textbf{Qwen3-8B}}
+ & \texttt{exact} & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 60.0 / 50.0 & 100.0 & 100.0 \\
+ & $s{=}13$ \texttt{nat} ($\lambda{=}.01$) & 40.0 & 100.0 & 0.0 & 0.0 & 100.0 & 67.5 / --- & --- & --- \\
+ & $s{=}13$ \texttt{+str} ($\lambda{=}.01/.001$) & 60.0 / 70.0 & 100.0 & 0.0 & 0.0 & 100.0 & 65.0 / 72.5 & 87.5 & 100.0 \\
+ & \textbf{$s{=}18$ \texttt{+str} (50\%)} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 33.3 & \textbf{100.0} & \textbf{65.0 / 67.5} & \textbf{100.0} & \textbf{100.0} \\
+\midrule
+\multirow{4}{*}{\textbf{Llama-3.1-8B}}
+ & \texttt{exact} & 100.0 & 100.0 & 66.7 & 0.0 & 100.0 & 82.5 / 77.5 & 100.0 & 100.0 \\
+ & $s{=}12$ \texttt{nat} ($\lambda{=}.03$) & 80.0 & 0.0 & 0.0 & 0.0 & 100.0 & 32.5 / --- & --- & --- \\
+ & $s{=}12$ \texttt{+str} ($\lambda{=}.03$) & \textbf{100.0} & 50.0 & 0.0 & 0.0 & 100.0 & 60.0 / 70.0 & 100.0 & 100.0 \\
+ & \textbf{$s{=}16$ \texttt{+str} (50\%)} & \textbf{100.0} & \textbf{100.0} & \textbf{66.7} & 0.0 & \textbf{100.0} & \textbf{87.5 / 82.5} & \textbf{100.0} & \textbf{100.0} \\
+\midrule
+\multirow{4}{*}{\textbf{Qwen2.5-7B}}
+ & \texttt{exact} & 100.0 & 100.0 & 100.0 & 66.7 & 100.0 & 90.0 / 95.0 & 100.0 & 100.0 \\
+ & $s{=}10$ \texttt{nat} ($\lambda{=}.03$) & 10.0 & 0.0 & 0.0 & 0.0 & 33.3 & 2.5 / --- & --- & --- \\
+ & $s{=}10$ \texttt{+str} ($\lambda{=}.03$) & 10.0 & 0.0 & 0.0 & 0.0 & \textbf{100.0} & 25.0 / 5.0 & 68.8 & 83.3 \\
+ & \textbf{$s{=}14$ \texttt{+str} (50\%)} & \textbf{100.0} & \textbf{100.0} & 0.0 & 0.0 & \textbf{100.0} & \textbf{87.5 / 85.0} & \textbf{93.8} & \textbf{100.0} \\
+\midrule
+\multirow{3}{*}{\textbf{LFM3-1.7B}}
+ & \texttt{exact} & 100.0 & 100.0$^\dagger$ & 66.7 & 100.0 & 100.0 & --- & --- & --- \\
+ & $s{=}15$ \texttt{shipped in\_raw} & 100.0 & 100.0$^\dagger$ & 66.7 {\scriptsize(.131)} & 100.0 {\scriptsize(.030)} & 100.0 {\scriptsize(.049)} & --- & --- & --- \\
+ & \textbf{$s{=}15$ \texttt{prekn+str}} & \textbf{100.0} & --- & \textbf{66.7} {\scriptsize(\textbf{.103})} & \textbf{100.0} {\scriptsize(\textbf{.024})} & \textbf{100.0} {\scriptsize(.051)} & --- & --- & --- \\
+\midrule
+\multirow{4}{*}{\textbf{Inkling-2-Mini}}
+ & \texttt{exact} & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 70.0 / --- & --- & --- \\
+ & $s{=}42$ \texttt{zero\_ar} (0\,MiB) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} {\scriptsize(.005)} & \textbf{100.0} {\scriptsize(.002)} & \textbf{100.0} {\scriptsize(.001)} & \textbf{70.0} / --- & --- & --- \\
+ & $s{=}30$ $r{=}512$ (no \texttt{+str}) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} {\scriptsize(.031)} & \textbf{100.0} {\scriptsize(.023)} & \textbf{100.0} {\scriptsize(.006)} & \textbf{70.0} / --- & --- & --- \\
+ & \textbf{$s{=}18$ $r{=}512$ (no \texttt{+str})} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} {\scriptsize(.109)} & \textbf{100.0} {\scriptsize(.076)} & \textbf{100.0} {\scriptsize(.018)} & \textbf{70.0} / --- & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Proposition~\ref{prop:halo_seam} verification on \texttt{Aion-1.0-Instruct-2.3B} ($W{=}2048$, $n{=}100$ items across 4 tails $\times$ 5 seam offsets, NVIDIA L4 CUDA).} Left: exact-match accuracy (\%) on all cells where \texttt{h0} drops below $100\%$ (all remaining 15 cells are $100.0\%$ across every arm). Right: 32K CUDA TTFT (median of 3 warm runs; \texttt{exact} $= 6.123\,$s), confirming $T{=}256 + h_{\text{auto}}(1792)$ restores $100\%$ everywhere while running \emph{faster} than $T{=}4096 + \texttt{h0}$.}
+\label{tab:aion_autohalo}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|lcc}
+\toprule
+\textbf{Cell ($T$, offset)} & $h_{\text{auto}}$ & $s{=}17$ \texttt{h0} & \textbf{$s{=}17$ \texttt{auto}} & $s{=}13$ \texttt{h0} & \textbf{$s{=}13$ \texttt{auto}} & \textbf{32K CUDA L4 Arm} & \textbf{TTFT (s)} & \textbf{Speedup} \\
+\midrule
+\texttt{t4096} (all 5 offsets) & 0 & 100.0 & \textbf{100.0} & 100.0 & \textbf{100.0} & \texttt{exact} & 6.123 & 1.000$\times$ \\
+\texttt{t1024, P$-$32} & 1024 & 60.0 & \textbf{100.0} & 80.0 & \textbf{100.0} & $s{=}17$ \texttt{t4096 h0} & 4.100 & 1.494$\times$ \\
+\texttt{t512, P$-$2} & 1536 & 80.0 & \textbf{100.0} & 80.0 & \textbf{100.0} & \textbf{$s{=}17$ \texttt{t256 auto(1792)}} & \textbf{3.956} & \textbf{1.548$\times$} \\
+\texttt{t512, P$-$32} & 1536 & 80.0 & \textbf{100.0} & 80.0 & \textbf{100.0} & $s{=}13$ \texttt{t4096 h0} & 3.498 & 1.750$\times$ \\
+\texttt{t256, P$-$32} & 1792 & 80.0 & \textbf{100.0} & 100.0 & \textbf{100.0} & \textbf{$s{=}13$ \texttt{t256 auto(1792)}} & \textbf{3.222} & \textbf{1.901$\times$} \\
+\texttt{t256, P$-$512} & 1792 & 40.0 & \textbf{100.0} & 80.0 & \textbf{100.0} & \multicolumn{3}{c}{(all 20/20 cells: \textbf{100.0\%} under \texttt{auto} \& \texttt{h2k})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \section{Related Work}
 \paragraph{Prefill skipping and KV prediction.}
@@ -641,8 +885,8 @@ StreamingLLM~\cite{xiao2024streamingllm} and SnapKV~\cite{li2024snapkv} reduce p
 Direct KV Fill (\dkv{}) gives a compact ($2\times$--$3.5\times$ smaller maps, $3\times$--$4.5\times$ fewer projection FLOPs, $1.55\times$--$1.93\times$ dense 32K TTFT at tail 4096 and $1.72\times$--$2.23\times$ at tail 2048) zero-training prefill-skipping recipe, provided maps respect each model's normalization geometry.
 On Llama-3.1-8B, direct K/V regression eliminates \rf{}'s RMSNorm key inflation ($+40.1$ 64K RULER points over same-calibration refit \rf{}\texttt{+ktail}, $+54.3$ over released); on all three QK-norm models (Qwen3-8B, LFM3-1.7B, Aion-2.3B), predicting pre-\knorm{} keys avoids post-norm shrinkage spread (oracle scalar-norm repair removes $99.7\%$ of Qwen3 excess $\text{KL}_{\text{all}}$; $2.8\times$--$9.1\times$ lower KL on Aion); on Qwen2.5-7B, causal ablation confirms scaling the top-5 bias-dominated heads is strictly Pareto-dominated ($37\%$ of the $+k1.27$ novel penalty); and exact \texttt{f1} prevents sink collapse across BOS and non-BOS models.
 On hybrid LFM3-1.7B, a tapered halo cone preserves exact local tail states: paired with input-space maps ($16$--$24\,$MiB) it reaches $98.0\%$ ($s{=}11$) and $98.8\%$ ($s{=}15$, $99.7\%$ at 64K) on 8K--64K RULER, paired with $2\times$-smaller \dkv{} maps ($8$--$12\,$MiB) it reaches $97.7\% / 96.6\%$, and keeping prefix conv/SWA ops with linearized MLPs cuts $s{=}19$ KL to $0.0027$ (overlapping \texttt{Q8\_0}'s $0.0023$).
-Two contrasting 2026 hybrids show the breadth of architecture-aware skipping: on looped-MoE \texttt{Inkling-2-Mini}, Block \texttt{AttnRes} and \texttt{MessageGate} unlock a \textbf{0\,MiB} epilogue skip ($1.16\times$ TTFT, $\text{KL}{=}0.00040$, $100.1\%$ key recovery) and $22$--$55\,$MiB reduced-rank pre-\texttt{sconv} residual adapters ($1.29\times$--$2.03\times$ TTFT, $100\%$ 8K--32K RULER even at $s{=}18$, strong retention on non-NIAH \texttt{vt}/\texttt{cwe}) transferring onto \texttt{Q4\_0}/\texttt{Q3\_0} weights with zero re-calibration ($\le 0.0011$ KL shift); on top-SWA \texttt{Aion-1.0-Instruct-2.3B}, \textbf{0\,MiB} $s{=}17$ skipping hits $1.30\times$ exact or $1.48\times$ zero-halo ($\text{KL}{=}0.00095 < \texttt{Q8\_0}$, exact RULER parity).
-On dense Llama-3.1-8B, non-NIAH tracking and frequency aggregation require deeper splits ($s{=}16$ vs.\ $s{=}12$), and neither 9 richer token-level feature families ($R^2$ proxy) nor uniform key gain replaces deeper splits for tighter fidelity.
+Two contrasting 2026 hybrids show the breadth of architecture-aware skipping: on looped-MoE \texttt{Inkling-2-Mini}, Block \texttt{AttnRes} and \texttt{MessageGate} unlock a \textbf{0\,MiB} epilogue skip ($1.16\times$ TTFT, $\text{KL}{=}0.00040$, $100.1\%$ key recovery) and $22$--$55\,$MiB reduced-rank pre-\texttt{sconv} residual adapters ($1.29\times$--$2.03\times$ 32K TTFT, $2.15\times$ chunked 64K TTFT at $25.1\,$GiB, $100\%$ 8K--32K and 64K RULER even at $s{=}18$, strong retention on non-NIAH \texttt{vt}/\texttt{cwe}) transferring onto \texttt{Q4\_0}/\texttt{Q3\_0} weights with zero re-calibration ($\le 0.0011$ KL shift); on top-SWA \texttt{Aion-1.0-Instruct-2.3B}, \textbf{0\,MiB} $s{=}17$ skipping hits $1.30\times$ exact or $1.48\times$ zero-halo ($\text{KL}{=}0.00095 < \texttt{Q8\_0}$, exact RULER parity, verified on NVIDIA CUDA L4 at $1.494\times / 1.750\times$).
+Our five theoretical propositions and 6-model adversarial stress suite turn these empirical observations into concrete deployment rules: use \texttt{prekn} on QK-norm models, mix $+12$ disjoint synthetic structured calibration docs to cut OOD Mahalanobis leverage by $41$--$59\%$ at zero natural-text cost, use $50\%$ split depth on dense models when near-collision / multi-turn / long-decode robustness is required, and set $h_{\text{auto}} = \max(0, W{-}T)$ on SWA-top hybrids to eliminate short-tail seam blind zones while running faster than fixed 4K tails.
 
 \paragraph{Code and adapters availability.}
 Our standalone closed-form fitter, dense HuggingFace \texttt{DirectKVRunner} (validated end-to-end on \texttt{Qwen3-8B} $s{=}13$: 72-doc fit in $375\,$s, $0.0$ short-prompt parity, matching 6-doc 32K accuracy, $1.67\times$ stock-HF 32K TTFT), reproducibility scripts, and released hybrid/looped \texttt{.safetensors} adapters (each loading unmodified base checkpoints from the Hub) are available at:
@@ -910,7 +1154,7 @@ $s{=}15$ conv/SWA + linear MLP + ridge & 9 (72) & $1.26\times$ & 0.00470 \script
 \end{table}
 
 \paragraph{Inkling-2-Mini and Aion-2.3B diagnostics, ablations, and cross-quantization transfer.}
-Table~\ref{tab:inkling_domain} breaks down Inkling-2-Mini's 30$\times$32K $\text{KL}_{\text{all}}$ across all 6 domains: structured domains (\texttt{source\_code}, \texttt{chat}) stay $3\times$--$7\times$ tighter than dense long-range prose and papers (per-document values are in \texttt{data\_release}). Table~\ref{tab:inkling_quant} reports the full 6$\times$32K zero-recalibration quantization-transfer matrix plotted in Figure~\ref{fig:inkling}b (evaluating the same stock-calibrated \texttt{.safetensors} adapters on simulated block-32 \texttt{Q4\_0}/\texttt{Q8\_0}, \texttt{ALL-Q4\_0}, and \texttt{Q3\_0}/\texttt{Q8\_0} host weights; 64K eager prefill on Inkling exceeded 32\,GiB VRAM with an out-of-resources error). Table~\ref{tab:inkling_ttft} gives 16K and 32K eager TTFT timings, and Tables~\ref{tab:inkling_dev_design}--\ref{tab:inkling_dev_rank} document the development ablations: naive single-state $h_s$ regression fails across splits (Table~\ref{tab:inkling_dev_naive}), motivating the 4-block \texttt{AttnRes} + \texttt{MessageGate} residual design (Table~\ref{tab:inkling_dev_design}) and rank/$\lambda$ choice (Table~\ref{tab:inkling_dev_rank}). Table~\ref{tab:aion_quant} reports Aion-2.3B's matched 6$\times$32K \texttt{Q4\_0} transfer (plotted in Figure~\ref{fig:aion}b), and Table~\ref{tab:ruler_task} breaks down 8K--32K RULER by task for both models.
+Table~\ref{tab:inkling_domain} breaks down Inkling-2-Mini's 30$\times$32K $\text{KL}_{\text{all}}$ across all 6 domains: structured domains (\texttt{source\_code}, \texttt{chat}) stay $3\times$--$7\times$ tighter than dense long-range prose and papers (per-document values are in \texttt{data\_release}). Table~\ref{tab:inkling_quant} reports the full 6$\times$32K zero-recalibration quantization-transfer matrix plotted in Figure~\ref{fig:inkling}b (evaluating the same stock-calibrated \texttt{.safetensors} adapters on simulated block-32 \texttt{Q4\_0}/\texttt{Q8\_0}, \texttt{ALL-Q4\_0}, and \texttt{Q3\_0}/\texttt{Q8\_0} host weights; 4K-chunked 64K evaluation is reported in Section~\ref{sec:generalization}). Table~\ref{tab:inkling_ttft} gives 16K and 32K eager TTFT timings, and Tables~\ref{tab:inkling_dev_design}--\ref{tab:inkling_dev_rank} document the development ablations: naive single-state $h_s$ regression fails across splits (Table~\ref{tab:inkling_dev_naive}), motivating the 4-block \texttt{AttnRes} + \texttt{MessageGate} residual design (Table~\ref{tab:inkling_dev_design}) and rank/$\lambda$ choice (Table~\ref{tab:inkling_dev_rank}). Table~\ref{tab:aion_quant} reports Aion-2.3B's matched 6$\times$32K \texttt{Q4\_0} transfer (plotted in Figure~\ref{fig:aion}b), and Table~\ref{tab:ruler_task} breaks down 8K--32K RULER by task for both models.
 
 \begin{table}[htbp]
 \centering
@@ -959,7 +1203,7 @@ $s{=}18$ \texttt{res\_stack} (55.3\,MiB, h1024) & 0.01009 / 90.2\% & 0.01013 / 8
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{\texttt{Inkling-2-Mini} real eager TTFT at 16K and 32K (tail 4096, median of 3 warm end-to-end runs on B70, $r{=}512$ adapters).} Exact prefill takes $20.152\,$s at 16K and $48.446\,$s at 32K. Speedups grow with context because the skipped global visits' attention cost is quadratic while the exact tail is fixed. h1k denotes a 1024-token halo cap. A 64K eager prefill ran out of device memory on the 32\,GiB card.}
+\caption{\textbf{\texttt{Inkling-2-Mini} real eager TTFT at 16K and 32K (tail 4096, median of 3 warm end-to-end runs on B70, $r{=}512$ adapters).} Exact prefill takes $20.152\,$s at 16K and $48.446\,$s at 32K. Speedups grow with context because the skipped global visits' attention cost is quadratic while the exact tail is fixed. h1k denotes a 1024-token halo cap. Unchunked 64K eager prefill exceeded 32\,GiB VRAM, whereas 4K-chunked streaming prefill runs 64K within $24.8$--$25.1\,$GiB at $2.15\times$ TTFT ($87.6\,$s vs.\ $187.9\,$s exact at $s{=}18$, Section~\ref{sec:generalization}).}
 \label{tab:inkling_ttft}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
